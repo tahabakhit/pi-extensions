@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.1.0 — Pi UI (unreleased)
+
+- Rename the package to `@tahabakhit/pi-ui` and use the native Pi 1.10 editor.
+- Use one theme-aware statusline, compact tool rows and inline bar charts.
+- Automatically show the active backend’s remaining quota or balance under the model.
+
+## 0.1.0 — Terminal UI
+
+- Combine the footer, editor layout, and timestamps from Pi Statusline 0.2.1
+  and Pi TUI 0.1.1 under one extension entry point.
+- Preserve both historical timestamp renderers and the existing session format.

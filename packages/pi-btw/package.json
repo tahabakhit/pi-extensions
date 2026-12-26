@@ -1,0 +1,36 @@
+{
+  "name": "@tahabakhit/pi-btw",
+  "version": "0.1.0",
+  "description": "Ask ephemeral side questions in the Pi TUI without steering the main agent.",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "pi-package"
+  ],
+  "files": [
+    "index.ts",
+    "src",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "^1.10.0",
+    "@earendil-works/pi-coding-agent": "^1.10.0",
+    "@earendil-works/pi-tui": "^1.10.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tahabakhit/pi-packages.git",
+    "directory": "packages/pi-btw"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,37 @@
+# Pi Roam agents
+
+Delegate from Pi CLI to a separate private Roam session per worker. The session is visible in Roam as **CLI · name · id**. This adapter calls Roam's session worker directly, not a coordinator model or a subagent tab inside a shared Roam session.
+
+## Install
+
+Requires Pi CLI and Pi Roam 1.11, Codemode, a running default Roam instance on macOS or Linux, and GPT-6.3 Astra offered at Global through ChatGPT OAuth. From the repository root:
+
+```sh
+pi-roam plugin install "$PWD/roam/cli-workers"
+pi install "$PWD/packages/pi-roam-agents"
+```
+
+Do not enable the old pi-agents extension alongside this one. Run `/reload` and then `/agents check` in Pi. Expect version 1, gpt-6.3-astra and oauth. This check does not start an agent.
+
+## Use
+
+Ask Pi to delegate an independent task. In Codemode:
+
+```js
+return await tools.roam__spawn({name: "review", task: "Review the current diff. Report risks; do not edit."})
+```
+
+Use `roam__send({name, message})` to continue the same worker or steer it mid-run. Both calls wait by default. With `wait: false`, the adapter reports the result to the active parent as a follow-up, which may start another model turn. Use `roam__status({name, wait: true})` to wait again.
+
+- `/agents` lists known workers and their last observed states on the current branch.
+- `/agents status review` fetches the latest result. Idle without an answer is not success: inspect the session in Roam.
+- `/agents stop review` requests cancellation in Roam. Interrupting a CLI wait, switching sessions or reloading only stops observation, not the remote worker. Check status after resuming. If a send is unconfirmed, status may include the previous answer under `previous`. That is not a reply to the new request. Inspect Roam before retrying.
+- Archive finished sessions in Roam. Names are reserved within the parent branch. A fork with a new Pi session ID does not adopt existing workers.
+
+## Boundaries
+
+Workers start in the current trusted folder, on This device, at medium thinking. They share the filesystem but not the parent's conversation, Pi CLI permission hooks, tool restrictions or plan mode. A read-only prompt is not enforcement. Use only for tasks authorized under the Roam worker's permissions. Workers consume Roam's own subscription quota; the adapter neither transfers CLI credentials nor falls back to API keys when creating sessions.
+
+The [server plugin](../../roam/cli-workers) accepts local owner-socket commands. It keeps the session mapping in the default Roam data directory under `cli-workers/`. Pi stores handles, not a second worker transcript; tasks and reports may appear in both products' histories. This adapter does not provide Rex panes, background shell jobs, roles, or a CLI timeout on Roam execution.
+
+To uninstall, use `pi remove "$PWD/packages/pi-roam-agents"` and `pi-roam plugin remove "$PWD/roam/cli-workers"` from the repository root. Stop active workers first. Removing the bridge does not erase Roam sessions.

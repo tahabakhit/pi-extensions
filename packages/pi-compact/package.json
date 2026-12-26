@@ -1,0 +1,40 @@
+{
+  "name": "@tahabakhit/pi-compact",
+  "version": "0.1.0",
+  "description": "Responses checkpoint compaction and replay for Pi",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "keywords": [
+    "pi-package",
+    "pi-extension"
+  ],
+  "files": [
+    "index.ts",
+    "src",
+    "LICENSE"
+  ],
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-agent-core": "^1.10.0",
+    "@earendil-works/pi-ai": "^1.10.0",
+    "@earendil-works/pi-coding-agent": "^1.10.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tahabakhit/pi-packages.git",
+    "directory": "packages/pi-compact"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

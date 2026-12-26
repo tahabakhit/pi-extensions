@@ -1,0 +1,17 @@
+{
+  "name": "pi-packages",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Independently published Pi extensions by Taha Bakhit.",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces",
+    "check": "npm test && node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.10.0"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "@tahabakhit/pi-progress",
+  "version": "0.1.0",
+  "description": "Branch-local progress snapshots and adaptive Pi widget",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "pi-package",
+    "pi-extension"
+  ],
+  "files": [
+    "index.ts",
+    "menu.ts",
+    "settings.ts",
+    "state.ts",
+    "view.ts",
+    "LICENSE",
+    "README.md"
+  ],
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "^1.10.0",
+    "@earendil-works/pi-ai": "^1.10.0",
+    "@earendil-works/pi-tui": "^1.10.0",
+    "typebox": "^1.3.27"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tahabakhit/pi-packages.git",
+    "directory": "packages/pi-progress"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

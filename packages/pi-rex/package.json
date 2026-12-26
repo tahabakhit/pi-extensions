@@ -1,0 +1,45 @@
+{
+  "name": "@tahabakhit/pi-rex",
+  "version": "0.1.0",
+  "description": "Add Rex terminal context to Pi without automatic session naming.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Taha Bakhit",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "rex"
+  ],
+  "files": [
+    "src/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "extensions": [
+      "./src/index.js"
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tahabakhit/pi-packages.git",
+    "directory": "packages/pi-rex"
+  },
+  "homepage": "https://github.com/tahabakhit/pi-packages/tree/main/packages/pi-rex",
+  "bugs": {
+    "url": "https://github.com/tahabakhit/pi-packages/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "^1.10.0"
+  }
+}

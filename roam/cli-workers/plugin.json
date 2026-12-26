@@ -1,0 +1,8 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "tahabakhit.workers",
+  "version": "0.1.0",
+  "title": "Pi CLI workers",
+  "description": "Run delegated Pi CLI tasks as private Roam sessions over the local owner socket.",
+  "requires": ["pi.sessions", "pi.providers", "pi.environments"]
+}

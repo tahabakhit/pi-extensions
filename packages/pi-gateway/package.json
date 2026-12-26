@@ -1,0 +1,52 @@
+{
+  "name": "@tahabakhit/pi-gateway",
+  "version": "0.1.0",
+  "description": "AI gateway models, MCP tools and selective skill discovery for Pi, starting with Tailscale Aperture.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Taha Bakhit",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "aperture",
+    "mcp"
+  ],
+  "files": [
+    "src/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "extensions": [
+      "./src/index.js"
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tahabakhit/pi-packages.git",
+    "directory": "packages/pi-gateway"
+  },
+  "homepage": "https://github.com/tahabakhit/pi-packages/tree/main/packages/pi-gateway",
+  "bugs": {
+    "url": "https://github.com/tahabakhit/pi-packages/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@aliou/pi-ts-aperture-provider": "0.22.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.0.0"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": ">=1.10.0",
+    "@earendil-works/pi-coding-agent": ">=1.10.0"
+  }
+}

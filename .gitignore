@@ -1,0 +1,5 @@
+node_modules/
+notes/
+*.tgz
+__pycache__/
+.DS_Store

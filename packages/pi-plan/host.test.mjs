@@ -21,9 +21,9 @@ const { createAssistantMessageEventStream, getCurrentSystemPrompt, getCurrentToo
 const { getModel } = await import('@earendil-works/pi-ai/compat')
 const model = getModel('openai', 'gpt-4o')
 
-async function host(t, manager = SessionManager.inMemory(home), extras = [], ui = true) {
+async function host(t, manager = SessionManager.inMemory(home), extras = [], ui = true, extensions = []) {
   const resourceLoader = new DefaultResourceLoader({
-    cwd: home, agentDir: process.env.PI_CODING_AGENT_DIR, additionalExtensionPaths: [candidate, 'builtin:codemode'],
+    cwd: home, agentDir: process.env.PI_CODING_AGENT_DIR, additionalExtensionPaths: [candidate, 'builtin:codemode', ...extensions],
     extensionFactories: [{ name:'codemode', builtin:true, factory:createCodemodeExtension({ mode: 'only' }) }, ...extras]
   })
   await resourceLoader.reload()
@@ -398,4 +398,32 @@ owned('follow-up uses edited draft, not superseded nested text, and exit drops i
   await h.command('exit')
   await h.session.prompt('next')
   assert.doesNotMatch(JSON.stringify(h.requests.at(-1)),/human revision|retired version/)
+})
+
+owned('passive progress and Roam stay locked in Plan; only a confirmed saved plan starts Goal', async t => {
+  const manager = SessionManager.inMemory(home)
+  const goal = fileURLToPath(new URL('../pi-goal', import.meta.url))
+  const roam = fileURLToPath(new URL('../pi-roam-agents', import.meta.url))
+  const h = await host(t, manager, [], true, [goal, roam])
+  const start = () => h.runner.getCommand('goal').handler('--from-plan', h.ctx)
+  await h.command('start')
+  for (const code of ['return await tools.update_progress({steps:[]})', 'return await tools.roam__list({})']) {
+    const result = await h.nested(code)
+    assert.equal(result.nestedCalls.calls[0].status, 'error')
+    assert.match(JSON.stringify(result), /Read-only \/plan/)
+  }
+  await h.call(complete, { plan })
+  const count = h.requests.length
+  await start()
+  assert.equal(h.snapshot().phase, 'ready')
+  await h.command('save')
+  h.replies.push(false, true)
+  await start()
+  assert.equal(h.requests.length, count)
+  await start()
+  await h.settle()
+  const state = manager.getBranch().findLast(e => e.customType === 'pi-goal:v1')?.data
+  assert.equal(state?.objective, 'Implement and verify this plan:\n\n' + plan)
+  assert.equal(state?.status, 'paused')
+  assert.equal(h.snapshot().phase, 'saved')
 })

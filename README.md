@@ -4,18 +4,18 @@ Independent extensions for Pi. Cloning this repository does not install or enabl
 
 | Package | What it does |
 | --- | --- |
-| [Gateway](packages/pi-gateway/README.md) | Aperture models, deferred MCP tools and selected skills |
 | [Roam agents](packages/pi-roam-agents/README.md) | Delegate from Pi CLI to private Pi Roam sessions (Codemode) |
 | [Rex](packages/pi-rex/README.md) | Add Rex pane context without automatic session naming |
-| [Finish](packages/pi-finish/README.md) | One extra turn to verify edits or act on a closing promise |
 | [Persistent](packages/pi-persistent/README.md) | Opt in to persistent Codex reasoning for one task |
-| [Goal](packages/pi-goal/README.md) | Persistent `/goal` with bounded continuations |
+| [Goal](packages/pi-goal/README.md) | Passive [progress tracking](packages/pi-goal/PROGRESS.md) and opt-in bounded objectives |
 | [UI](packages/pi-ui/README.md) | Single statusline, compact tool calls, charts and transcript timestamps |
-| [Instructions](packages/pi-instructions/README.md) | Switch session modes and toggle message snippets |
-| [BTW](packages/pi-btw/README.md) | Side questions with `/btw` |
+| [BTW](packages/pi-btw/README.md) | Optional side questions with `/btw` |
 | [Compact](packages/pi-compact/README.md) | Provider checkpoints and `/codex-compact` |
 | [Plan](packages/pi-plan/README.md) | Read-only `/plan` workflow |
-| [Progress](packages/pi-progress/README.md) | Branch-local `/progress` |
+
+Use [native prompts](prompts/) for one-off requests such as `/verify`, `/mentor`
+and `/review-change`. See [migration and rollback](docs/consolidation.md)
+before upgrading from separate Progress, Finish, Gateway or Instructions packages.
 
 ## Install one extension
 
@@ -35,7 +35,6 @@ instead. Check `pi list`, then start a fresh session. To uninstall, run
 `pi remove` with the same source. Do not register both sources.
 
 - UI replaces Terminal UI. Use one footer and timestamp writer. See the [migration guide](docs/migrate-0.2.md).
-- Finish adds a verification turn. Goal manages a longer objective. If using both, load Finish first. Never load two versions of Goal.
 - Persistent, Goal and detached Roam reports can consume additional quota. Roam requires a separate [server plugin](roam/cli-workers/README.md) and does not inherit CLI restrictions.
 - Use Pi's AGENTS.md for standing instructions and a review skill for occasional reviews. Neither needs an always-on extension.
 

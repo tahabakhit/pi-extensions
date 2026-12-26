@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { getAgentDir, type ExtensionAPI, type ExtensionContext } from '@earendil-works/pi-coding-agent';
+import registerProgress from './progress/index.ts';
 import { Type } from 'typebox';
 import {
   contract, defaults, entryType, parseObjective, plausible, restore, running, settings, type Goal,
 } from './state.ts';
 
 const controls = ['goal_complete', 'goal_wait', 'goal_blocked'];
-const options = ['status', 'pause', 'resume', 'clear', 'edit ', '--tokens ', 'edit --tokens '];
+const options = ['--from-plan', 'status', 'pause', 'resume', 'clear', 'edit ', '--tokens ', 'edit --tokens '];
 const textField = (maxLength: number) => Type.String({ minLength: 1, maxLength });
 const goal_id = textField(128);
 const strict = { additionalProperties: false };
@@ -26,6 +27,7 @@ function status(g?: Goal) {
 }
 
 export default function goal(pi: ExtensionAPI) {
+  registerProgress(pi);
   let current: Goal | undefined;
   let session: ExtensionContext['sessionManager'] | undefined;
   let limits = defaults;
@@ -149,7 +151,7 @@ export default function goal(pi: ExtensionAPI) {
   });
 
   pi.registerCommand('goal', {
-    description: 'Start, inspect, edit, pause, resume or clear a verified objective',
+    description: 'Start an objective or use --from-plan, status, edit, pause, resume or clear',
     getArgumentCompletions(prefix) {
       const items = options.filter(x => x.startsWith(prefix.trimStart())).map(value => ({ value, label: value.trim() }));
       return items.length ? items : null;
@@ -215,6 +217,22 @@ export default function goal(pi: ExtensionAPI) {
         }
       } else if (current && current.status !== 'complete') {
         return show('Use /goal edit or /goal clear before replacing this goal.');
+      }
+      if (input === '--from-plan') {
+        const branch = ctx.sessionManager.getBranch();
+        const entry = branch.findLast(e => e.type === 'custom' && e.customType === 'tahabakhit:plan:v1');
+        const saved = entry?.type === 'custom' ? entry.data as { phase?: string; plan?: string } : undefined;
+        if (saved?.phase !== 'saved' || typeof saved.plan !== 'string' || !saved.plan.trim())
+          return show('Save the reviewed proposal with /plan save first.');
+        if (!ctx.hasUI) return show('Approving a saved plan requires a TUI or RPC confirmation.');
+        objective = 'Implement and verify this plan:\n\n' + saved.plan;
+        if (objective.length > 4000) return show('Plan too long for Goal. Use /plan edit to shorten it.');
+        if (/[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/.test(objective))
+          return show('Remove control characters with /plan edit before approval.');
+        const leaf = ctx.sessionManager.getLeafId();
+        if (!await ctx.ui.confirm('Start Goal with automatic turns and workspace changes?', objective)) return;
+        if (session !== ctx.sessionManager || leaf !== session.getLeafId() || !ctx.isIdle() || ctx.hasPendingMessages())
+          return show('Session or plan changed. Review again before starting.');
       }
       const parsed = resume ? current : parseObjective(objective ?? (edit ? input.slice(4) : input));
       if (!parsed) return show('Use /goal [edit] [--tokens 100k] <objective> (1–4000 characters).');
@@ -348,7 +366,8 @@ export default function goal(pi: ExtensionAPI) {
     const before = started.get(toolCallId);
     started.delete(toolCallId);
     if (before === undefined || current?.status !== 'active' || controls.includes(toolName) || (toolName === 'codemode' && !isError)) return;
-    if (!isError) progress = true;
+    // Reporting a checklist is not evidence of work or grounds for more turns.
+    if (!isError && toolName !== 'update_progress') progress = true;
     if (mutations.has(toolName) || isError) {
       revision++;
       save(ctx, { ...current, observation: undefined });

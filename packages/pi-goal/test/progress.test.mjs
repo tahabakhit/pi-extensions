@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, after } from "node:test";
 
-const pkg = process.env.PROGRESS_COMPARE_PATH || fileURLToPath(new URL("../", import.meta.url));
+const pkg = process.env.PROGRESS_COMPARE_PATH || fileURLToPath(new URL("../progress/index.ts", import.meta.url));
 const home = mkdtempSync(join(tmpdir(), "pi-progress-"));
 after(() => rmSync(home, { recursive: true, force: true }));
 process.env.HOME = home;

@@ -297,7 +297,7 @@ test('native Goal menu keeps objectives literal and rejects stale confirmations'
   };
   const { command, state, requests, manager } = await host(t, [wait, read, complete],
     {defaultWaitDelayMs:null}, false, {
-      select:dialog, editor:dialog, confirm:dialog, notify:text => notices.push(text), setStatus(){},
+      select:dialog, editor:dialog, confirm:dialog, notify:text => notices.push(text), setStatus(){}, setWidget(){},
     });
   async function menu(...steps) {
     replies.push(...steps);
@@ -337,4 +337,46 @@ test('native Goal menu keeps objectives literal and rejects stale confirmations'
   await menu('Clear', true);
   assert.equal(state(), null);
   assert.equal(requests.length, 3);
+});
+
+test('progress alone never starts a goal; checklist churn cannot prolong an active one', async t => {
+  const report = { name: 'update_progress', arguments: { steps: [{ text: 'Check', status: 'pending' }] } };
+  const h = await host(t, [report, 'done', report, report, report, read]);
+  await h.session.prompt('List steps');
+  assert.equal(h.requests.length, 2);
+  assert.equal(h.state(), undefined);
+  assert.equal(h.session.messages.find(m => m.toolName === 'update_progress')?.isError, false);
+  await h.command('Verify fixture');
+  assert.equal(h.state().status, 'paused');
+  assert.equal(h.requests.length, 5);
+  assert.equal(h.state().reason, 'No successful work');
+});
+
+test('saved Plan approval is explicit, branch-local, bounded and literal', async t => {
+  const key = 'tahabakhit:plan:v1';
+  const notices = [], confirmations = [], answers = [];
+  const h = await host(t, [read, complete], {}, false, {
+    setStatus(){}, setWidget(){}, notify: text => notices.push(text),
+    async confirm(_, text) { confirmations.push(text); return answers.shift()?.(); },
+  });
+  const save = plan => h.manager.appendCustomEntry(key, { phase: 'saved', plan });
+  const start = () => h.command('--from-plan');
+  save('Old proposal');
+  h.manager.appendCustomEntry(key, { phase: 'ready', plan: 'Not saved' });
+  await start();
+  assert.match(notices.at(-1), /save first/);
+  save('x'.repeat(4001));
+  await start();
+  assert.match(notices.at(-1), /too long/);
+  assert.equal(confirmations.length, 0);
+  save('First');
+  answers.push(() => false, () => { save('/goal clear'); return true; }, () => true);
+  await start();
+  await start();
+  assert.equal(h.requests.length, 0);
+  assert.equal(h.state(), undefined);
+  await start();
+  assert.equal(h.state().objective, confirmations.at(-1));
+  assert.match(h.state().objective, /\/goal clear$/);
+  assert.equal(h.state().status, 'complete');
 });

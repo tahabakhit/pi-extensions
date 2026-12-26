@@ -24,6 +24,9 @@ Load the package directory with `pi -e ./packages/pi-plan` from the checkout,
   A ready plan stays read-only; a saved one stays outside planning. Asking for
   revisions to a ready plan sends the edited text as an unapproved draft.
   Use `/plan show` to review the result before approving.
+- With Goal 0.3+, use `/plan save` then `/goal --from-plan` to start a bounded
+  objective instead. Saving alone never starts work. Review the full plan and
+  confirm automatic turns separately. This leaves the saved proposal intact.
 - `/plan implement` or **Implement here** explicitly approves the exact
   ready or saved plan and starts work. No need to exit first.
   `/plan save` leaves planning and keeps one proposal on the current branch.

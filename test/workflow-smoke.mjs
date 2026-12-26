@@ -11,7 +11,7 @@ const host = resolve(hostArg);
 const { RpcClient } = await import(pathToFileURL(join(host, 'dist/modes/rpc/rpc-client.js')));
 const manifest = JSON.parse(await readFile(join(host, 'package.json'), 'utf8'));
 const workspace = dirname(dirname(fileURLToPath(import.meta.url)));
-const packages = ['finish', 'goal', 'ui', 'instructions']
+const packages = ['goal', 'ui', 'plan']
   .map(name => join(workspace, 'packages', `pi-${name}`));
 const scratch = await mkdtemp(join(tmpdir(), 'pi-workflow-smoke-'));
 const agentDir = join(scratch, 'agent');
@@ -44,11 +44,11 @@ async function run(message) {
 try {
   await Promise.all([mkdir(agentDir), mkdir(cwd)]);
   await writeFile(join(agentDir, 'settings.json'), JSON.stringify({
-    packages,
+    packages, prompts: [join(workspace, 'prompts')],
     extensions: ['-builtin:mcp', '-builtin:codemode', '-builtin:tool-search'],
   }));
   await writeFile(provider, `
-    import { createAssistantMessageEventStream, getCurrentSystemPrompt } from ${JSON.stringify(ai)};
+    import { createAssistantMessageEventStream } from ${JSON.stringify(ai)};
     export default function (pi) {
       let step = 0;
       const text = value => ({ type: 'text', text: value });
@@ -74,7 +74,7 @@ try {
           const stream = createAssistantMessageEventStream();
           const block = JSON.stringify(context.messages).includes('Confirm fixture continuation')
             ? continuation[step++] ?? text('Unexpected continuation.')
-            : text(getCurrentSystemPrompt(context.messages).includes('Fixture mode active') ? 'In mode' : 'Fixture reply.');
+            : text('Fixture reply.');
           const usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0,
             cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } };
           const message = { role: 'assistant', content: [block],
@@ -90,28 +90,19 @@ try {
   `);
   await client.start();
   const commands = await client.getCommands();
-  for (const name of ['goal', 'snippets', 'mode']) {
+  for (const name of ['goal', 'progress', 'plan']) {
     assert.ok(commands.some(command => command.name === name && command.source === 'extension'), name);
   }
-  assert.ok(!commands.some(command => command.name === 'review-change' && command.source === 'prompt'));
-
-  await mkdir(join(agentDir, 'modes'));
-  await writeFile(join(agentDir, 'modes/demo.md'), 'Fixture mode active');
-  await client.prompt('/mode demo');
-  await run('Mode check');
-  const messages = await client.getMessages();
-  assert.equal(lastUserText(messages), 'Mode check');
-  assert.equal(messages.at(-1).content[0].text, 'In mode');
-  await client.prompt('/mode off');
-  await run('Mode off check');
-  assert.equal((await client.getMessages()).at(-1).content[0].text, 'Fixture reply.');
-
-  const writingPath = join(workspace, 'packages/pi-instructions/snippets/writing.md');
-  const writing = (await readFile(writingPath, 'utf8')).split(/^---\s*$/m).at(-1).trim();
-  assert.ok(writing, 'Writing instructions exist.');
-  await client.prompt('/snippets writing');
-  await run('Edit this fixture prose.');
-  assert.ok(lastUserText(await client.getMessages()).includes(writing));
+  for (const name of ['writing', 'review-change', 'mentor', 'explanatory', 'verify', 'onboard',
+    'biases', 'plain', 'plan-interview', 'record']) {
+    assert.ok(commands.some(c => c.name === name && c.source === 'prompt'), name);
+  }
+  await run('/review-change');
+  assert.match(lastUserText(await client.getMessages()), /relevant untracked files/);
+  await run('/writing Edit this fixture prose.');
+  const expanded = lastUserText(await client.getMessages());
+  assert.match(expanded, /Preserve facts/);
+  assert.match(expanded, /Edit this fixture prose/);
   await run('Reply to the next fixture.');
   const nextMessage = lastUserText(await client.getMessages());
   assert.equal(nextMessage, 'Reply to the next fixture.');
@@ -119,10 +110,10 @@ try {
   const events = await run('/goal Confirm fixture continuation');
   const appended = events.filter(event => event.type === 'entry_appended').map(event => event.entry);
   assert.deepEqual(appended.filter(entry => entry.type === 'custom_message').map(entry => entry.customType),
-    ['pi-self-setup-finish', 'pi-goal:continue']);
+    ['pi-goal:continue', 'pi-goal:continue']);
   assert.equal(appended.filter(entry => entry.customType === 'pi-goal:v1').at(-1)?.data.status, 'paused');
   assert.equal(await readFile(join(cwd, 'fixture.txt'), 'utf8'), 'fixture change');
-  console.log('Pi RPC verified opt-in writing, Finish priority, and Goal pausing.');
+  console.log('Pi RPC verified native writing template, passive progress, and Goal pausing.');
 } finally {
   await client.stop();
   await rm(scratch, { recursive: true, force: true });

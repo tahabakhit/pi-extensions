@@ -1,7 +1,6 @@
-# @tahabakhit/pi-progress
+# Progress in @tahabakhit/pi-goal
 
-A local progress list for Pi 1.10. The package manifest loads `index.ts`
-directly. No build step, Kit dependency, credentials, subprocess or service.
+A local progress list for Pi 1.10. Load Goal for both commands or the file below for progress alone. No build step, Kit dependency, credentials, subprocess or service.
 The extension uses the host's Pi and TypeBox peers.
 
 ## Use and migration
@@ -9,17 +8,17 @@ The extension uses the host's Pi and TypeBox peers.
 With a clean Pi home, from the repository root:
 
 ```text
-pi --offline --no-extensions -e ./packages/pi-progress
+pi --offline --no-extensions -e ./packages/pi-goal/progress/index.ts
 ```
 
 Replace the previous package **in the same scope**, then start a fresh Pi
-session. Never enable this and `@narumitw/pi-progress` or `pi-todo` together.
+session. Remove the old standalone Progress extension. Never enable this and `@narumitw/pi-progress` or `pi-todo` together.
 Existing sessions and `pi-progress.json` need no rewrite. Copy preferences
 from `pi-todo.json` manually if needed. To roll back, switch back to the
 previous package alone. It can read direct v5 results but not the new
 nested-call snapshots. Pre-v5 releases may miss all new work.
 
-The only model tool, `update_progress`, replaces the full list:
+The progress tool, `update_progress`, replaces the full list:
 
 ```json
 {
@@ -108,7 +107,7 @@ From this package with the host peers installed:
 
 ```text
 npm test
-PROGRESS_COMPARE_PATH=/absolute/path/to/installed/upstream/pi-progress npm test
+PROGRESS_COMPARE_PATH=/absolute/path/to/installed/upstream/pi-progress node --test test/progress.test.mjs
 ```
 
 The second invocation loads **only** the reference package, in another

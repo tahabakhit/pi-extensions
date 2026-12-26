@@ -24,7 +24,7 @@ for (const name of fs.readdirSync(root).sort()) {
     if (!paths.includes(entry.replace(/^\.\//, ''))) throw Error(name + ': missing ' + entry);
   }
   for (const path of paths) {
-    if (!/^(?:README\.md|CHANGELOG\.md|package\.json|LICENSE|(?:src\/)?[\w-]+\.(?:js|ts)|(?:snippets|modes)\/[\w-]+\.md)$/.test(path))
+    if (!/^(?:README\.md|PROGRESS\.md|CHANGELOG\.md|package\.json|LICENSE|(?:(?:src|progress)\/)?[\w-]+\.(?:js|ts))$/.test(path))
       throw Error(name + ': unexpected packed path ' + path);
   }
   const digest = createHash('sha256').update(fs.readFileSync(join(dest, pack.filename))).digest('hex');

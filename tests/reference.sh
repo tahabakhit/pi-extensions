@@ -10,7 +10,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 run(){ env -i PATH="$PATH" HOME="$tmp" PI_OFFLINE=1 "$@"; }
 run BTW_COMPARISON_PACKAGE="$u/pi-btw" node --test --test-name-pattern=compatibility packages/pi-btw/test/host.test.mjs
-run PROGRESS_COMPARE_PATH="$u/pi-progress" node --test packages/pi-progress/test/host.test.mjs
+run PROGRESS_COMPARE_PATH="$u/pi-progress" node --test packages/pi-goal/test/progress.test.mjs
 run PLAN_REFERENCE="$u/pi-plan-mode" node --test packages/pi-plan/host.test.mjs
 run GOAL_COMPARE_PATH="$u/pi-goal" node --test --test-name-pattern='shared workload' packages/pi-goal/test/host.test.mjs
 run COMPACT_REFERENCE="$u/pi-codex-compact" node --test packages/pi-compact/test/host.test.mjs

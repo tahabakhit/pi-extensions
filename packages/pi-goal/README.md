@@ -1,4 +1,12 @@
-# @tahabakhit/pi-goal 0.2.0
+# @tahabakhit/pi-goal 0.3.0
+
+Track a checklist with [`/progress`](PROGRESS.md) without starting an objective.
+Remove standalone Progress before loading this version. Existing progress
+and Goal 0.2 checkpoints keep their formats. Updating the checklist does not
+start a goal, count as verification or reset the no-progress limit.
+For just the checklist, load `progress/index.ts` instead of the whole package.
+
+## Objectives
 
 One branch-local objective for Pi 1.10.0. MIT. Independent extension; no
 profile, service, other workflow extension or non-peer dependency required.
@@ -15,6 +23,12 @@ are possible, including on wake. Pi's permissions still apply.
 /goal clear
 ```
 
+- With Plan, use `/plan save` followed by `/goal --from-plan`. Inspect
+  the full objective and confirm in TUI or RPC to start automatic turns.
+  Only the latest saved plan on this branch qualifies. A new proposal,
+  a changed branch during confirmation, or a combined objective over
+  4000 characters prevents launch. Use `/plan edit` to shorten a plan.
+  The saved plan remains available and is not marked complete by Goal.
 - In the TUI, `/goal` opens a native menu with status, limits and applicable
   actions. Esc cancels. Clearing requires confirmation. If the branch or
   objective changes during a dialog, reopen the menu. Starting or editing
@@ -97,7 +111,7 @@ against other processes or uncooperative extensions.
 
 ## Migration and feature decisions
 
-Original implementation, not a fork. Compared against the installed MIT
+The objective controller is an original implementation. For the progress module see [provenance](PROGRESS.md#license-and-provenance). Compared against the installed MIT
 `@narumitw/pi-goal` **0.57.0** by narumiruna (roadmap inventory: 0.56.0),
 its source, README, settings and continuation notes. No upstream code,
 templates, UI assets or dependencies bundled. The owner of all rows is
@@ -125,7 +139,7 @@ pi-packages / pi-goal. Tests named below are package tests unless marked review.
 | Personal Delivery 0.2.0, global contract and review command | Scope verification to active requests; review/delegation is separate | real Pi loads |
 
 The older personal checkout already declares **the same scoped name at
-0.1.1**. This candidate uses 0.2.0 for the incompatible checkpoint and tool changes.
+0.1.1**. Version 0.2.0 introduced incompatible checkpoint and tool changes.
 Check registry history again before any release. Remove the previous
 registration and load this local directory explicitly in a fresh session.
 Copy needed objectives first. Old readers do not understand new checkpoints;

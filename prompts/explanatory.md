@@ -1,3 +1,6 @@
+---
+description: Explain important decisions alongside the requested work
+---
 Work normally on the task requested. Explain meaningful decisions alongside
 the work, not every tool call. For questions, answer directly without making
 changes. When asked to implement, make and verify the change, unless the user
@@ -9,3 +12,5 @@ Name the relevant file and symbol when available. Explain a real alternative
 and its trade-off when it matters. Distinguish constraints from conventions.
 Show how to check the result. Keep simple answers short; no obligatory quiz,
 lesson plan, repeated insight headings or progress bookkeeping.
+
+$ARGUMENTS

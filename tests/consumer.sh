@@ -17,18 +17,7 @@ for archive in "$dist"/*.tgz; do
   consumer=$(mktemp -d "$tmp/consumer.XXXXXXXX")
   cd "$consumer"
   echo '{"private":true}' > package.json
-  case "$archive" in
-    */tahabakhit-pi-gateway-*)
-      # Gateway has runtime dependencies. Reuse only those declared, from npm ci.
-      target=node_modules/@tahabakhit/pi-gateway
-      mkdir -p "$target"
-      tar -xzf "$archive" -C "$target" --strip-components=1
-      for dep in $(jq -r '.dependencies | keys[]' "$target/package.json"); do
-        mkdir -p "node_modules/$(dirname "$dep")"
-        ln -s "$root/node_modules/$dep" "node_modules/$dep"
-      done ;;
-    *) npm install --offline --legacy-peer-deps --ignore-scripts --no-audit --no-fund "$archive" >/dev/null ;;
-  esac
+  npm install --offline --legacy-peer-deps --ignore-scripts --no-audit --no-fund "$archive" >/dev/null
   set -- "$consumer"/node_modules/@tahabakhit/pi-*
   test "$#" -eq 1
   package=$1
@@ -40,9 +29,9 @@ for archive in "$dist"/*.tgz; do
       --no-extensions -e "$package" > replies.jsonl 2> diagnostics
   if grep -Ei 'failed to load|extension error|cannot find|syntaxerror' diagnostics; then exit 1; fi
   case "${package##*/}" in
-    pi-rex|pi-ui|pi-finish) command='' ;;
+    pi-rex|pi-ui) command='' ;;
     pi-roam-agents) command=agents ;;
-    pi-instructions) command='mode snippets' ;;
+    pi-goal) command='goal progress' ;;
     pi-compact) command=codex-compact ;;
     *) command=${package##*/pi-} ;;
   esac

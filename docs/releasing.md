@@ -32,9 +32,6 @@ tar -tzf "$archive"
 
 Use the filename emitted by the packer. The consumer check verifies hashes,
 loads each archive through an isolated Pi CLI and checks registered commands.
-Gateway reuses its declared dependencies from the locked installation during
-offline testing. Check the real dependency installation separately before
-a Gateway release.
 
 ## Publish only the reviewed archive
 

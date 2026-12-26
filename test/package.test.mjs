@@ -18,9 +18,7 @@ function run(command, args, cwd) {
 }
 for (const [name, modules, suites] of [
   ['pi-rex', [], ['rex.test.mjs']],
-  ['pi-finish', [], ['finish.test.mjs']],
   ['pi-ui', ['charts.js', 'footer.js', 'quota.js', 'timestamps.js', 'tools.js'], ['charts.test.mjs', 'statusline.test.mjs', 'timestamps.test.mjs', 'tools.test.mjs']],
-  ['pi-instructions', ['extension.js', 'learning.js', 'menu.js', 'modes.js', 'snippets.js'], ['snippets.test.mjs', 'modes.test.mjs']],
 ]) {
   test(`${name} archive contains only public files and passes tests outside the checkout`, t => {
     const workspace = path.join(root, 'packages', name);
@@ -28,10 +26,8 @@ for (const [name, modules, suites] of [
     t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
     // npm 12 keys the pack result by package name; older versions returned an array.
     const [artifact] = Object.values(JSON.parse(run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', temp], workspace)));
-    const bundled = ['snippets', 'modes'].flatMap(dir => fs.existsSync(path.join(workspace, dir))
-      ? fs.readdirSync(path.join(workspace, dir)).map(file => `${dir}/${file}`) : []);
     assert.deepEqual(artifact.files.map(file => file.path).sort(), [
-      'CHANGELOG.md', 'LICENSE', 'README.md', 'package.json', 'src/index.js', ...modules.map(module => `src/${module}`), ...bundled,
+      'CHANGELOG.md', 'LICENSE', 'README.md', 'package.json', 'src/index.js', ...modules.map(module => `src/${module}`),
     ].sort());
     const archive = path.join(temp, artifact.filename);
     const digest = createHash('sha256').update(fs.readFileSync(archive)).digest('hex');

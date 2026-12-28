@@ -52,14 +52,14 @@ test('one run, fixed deadline through compacted history, restores tools after se
   assert.equal(s.request(), undefined);
   s.emit('before_agent_start');
   const first = s.request();
-  assert.equal(first.reasoning.effort, 'persistent');
+  assert.equal(first.reasoning.effort, 'disabled');
   assert.equal(first.reasoning.summary, 'auto');
   assert.equal(payload.reasoning.effort, 'medium');
   assert.equal(payload.input.length, 1);
   const { deadline } = (await s.tool.execute()).details;
   s.emit('session_compact');
   const next = s.request({ ...payload, input: [{ type: 'compaction' }] });
-  assert.equal(next.reasoning.effort, 'persistent');
+  assert.equal(next.reasoning.effort, 'disabled');
   assert.equal((await s.tool.execute()).details.deadline, deadline);
   await s.command('status');
   assert.match(s.notice, /elapsed/);
@@ -75,7 +75,7 @@ test('historical updates cannot override persistent effort', () => {
   const change = { type: 'configuration_update', reasoning: { effort: 'high' } };
   const req = persistentRequest({ ...payload, input: [change, ...payload.input] }, 'high');
   assert.equal(req.reasoning.effort, 'medium');
-  assert.deepEqual(req.input.filter(i => i.type === change.type).map(i => i.reasoning.effort), ['high', 'persistent']);
+  assert.deepEqual(req.input.filter(i => i.type === change.type).map(i => i.reasoning.effort), ['high', 'disabled']);
 });
 
 test('deadline aborts, never restarts itself', async t => {
@@ -169,7 +169,7 @@ test('switching model does not rewrite the issued effort on a late answer', asyn
   s.request();
   s.emit('model_select', { model: { id: 'other' } });
   const message = { role: 'assistant', model: model.id, provider: model.provider, stopReason: 'stop' };
-  assert.equal(s.emit('message_end', { message }).message.providerThinkingLevel, 'persistent');
+  assert.equal(s.emit('message_end', { message }).message.providerThinkingLevel, 'disabled');
   assert.equal(s.emit('message_end', { message }), undefined);
 });
 
@@ -183,7 +183,7 @@ for (const [raw, delivered, images] of [
     s.emit('input', { streamingBehavior: 'steer', text: raw, images });
     s.emit('before_agent_start');
     for (const content of ['task', delivered]) s.emit('message_start', { message: { role: 'user', content } });
-    assert.equal(s.request().reasoning.effort, 'persistent');
+    assert.equal(s.request().reasoning.effort, 'disabled');
   });
 }
 
@@ -207,7 +207,18 @@ test('only an approved visible TUI launch may take the armed task', async t => {
   assert.equal(s.request(), undefined);
   await launch(true);
   assert.equal(confirms, 3);
-  assert.equal(s.request().reasoning.effort, 'persistent');
+  assert.equal(s.request().reasoning.effort, 'disabled');
   s.emit('message_start', { message: { role: 'user', content: 'unrelated' } });
+  assert.equal(s.request(), undefined);
+});
+
+test('legacy persistent history is translated only on replay for the same Codex model', t => {
+  const s = setup(t);
+  const old = { role: 'assistant', provider: model.provider, model: model.id, providerThinkingLevel: 'persistent' };
+  const other = { ...old, model: 'another' };
+  const replay = s.emit('context_with_system', { messages: [old, other] });
+  assert.deepEqual(replay.messages, [{ ...old, providerThinkingLevel: 'disabled' }, other]);
+  assert.equal(old.providerThinkingLevel, 'persistent');
+  assert.equal(s.emit('context_with_system', replay), undefined);
   assert.equal(s.request(), undefined);
 });

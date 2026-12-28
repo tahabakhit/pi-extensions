@@ -1,4 +1,4 @@
-import { instructions, persistentRequest, policyFor, readCatalog } from './request.js';
+import { instructions, persistentEffort, persistentRequest, policyFor, readCatalog } from './request.js';
 
 const CLOCK = 'clock__curr_time';
 const iso = ms => new Date(ms).toISOString();
@@ -130,11 +130,20 @@ export function register(pi, catalog) {
     event.systemPromptOptions.sections.persistent_mode = instructions(task);
     tick(ctx);
   }
-  pi.on('context_with_system', ({ messages }) => {
-    if (!task?.started) return;
-    task.previousEffort = messages.findLast(m => m.role === 'assistant' &&
-      m.provider === 'openai-codex' && m.model === task.model && m.providerThinkingLevel &&
-      m.content.length && !['error', 'aborted'].includes(m.stopReason))?.providerThinkingLevel;
+  pi.on('context_with_system', ({ messages }, ctx) => {
+    if (ctx.model?.provider !== 'openai-codex') return;
+    // Pi rebuilds effort updates from successful answers. Translate 0.1.0
+    // history on replay only, even when the next task is ordinary.
+    const sameModel = m => m.role === 'assistant' && m.provider === 'openai-codex' && m.model === ctx.model.id;
+    const legacy = m => sameModel(m) && m.providerThinkingLevel === 'persistent';
+    const replay = messages.some(legacy)
+      ? messages.map(m => legacy(m) ? { ...m, providerThinkingLevel: persistentEffort } : m)
+      : messages;
+    if (task?.started && supported(ctx.model)) {
+      task.previousEffort = replay.findLast(m => sameModel(m) && m.providerThinkingLevel &&
+        m.content.length && !['error', 'aborted'].includes(m.stopReason))?.providerThinkingLevel;
+    }
+    if (replay !== messages) return { messages: replay };
   });
   pi.on('message_end', ({ message }) => {
     if (message.role !== 'assistant') return;
@@ -143,7 +152,7 @@ export function register(pi, catalog) {
     inFlightModel = undefined;
     if (issued && message.provider === 'openai-codex' && message.model === issued &&
         !['error', 'aborted'].includes(message.stopReason)) {
-      return { message: { ...message, providerThinkingLevel: 'persistent' } };
+      return { message: { ...message, providerThinkingLevel: persistentEffort } };
     }
   });
   pi.on('before_provider_request', ({ payload }, ctx) => {

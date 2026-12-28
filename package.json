@@ -10,11 +10,11 @@
   "pi": {
     "extensions": [
       "./packages/pi-flow/index.ts",
-      "./packages/pi-instructions/src/index.js",
+      "./packages/pi-instructions/index.js",
       "./packages/pi-openai-responses/index.ts",
-      "./packages/pi-rex/src/index.js",
-      "./packages/pi-roam-agents/src/index.js",
-      "./packages/pi-ui/src/index.js"
+      "./packages/pi-rex/index.js",
+      "./packages/pi-roam-agents/index.js",
+      "./packages/pi-ui/index.js"
     ]
   },
   "scripts": {

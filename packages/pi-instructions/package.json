@@ -1,6 +1,6 @@
 {
   "name": "@tahabakhit/pi-instructions",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Switch session modes and add reusable snippets to Pi messages.",
   "type": "module",
   "license": "MIT",
@@ -12,6 +12,7 @@
     "snippets"
   ],
   "files": [
+    "index.js",
     "src/",
     "README.md",
     "CHANGELOG.md",
@@ -19,7 +20,7 @@
   ],
   "pi": {
     "extensions": [
-      "./src/index.js"
+      "./index.js"
     ]
   },
   "scripts": {

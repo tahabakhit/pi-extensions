@@ -1,6 +1,6 @@
 {
   "name": "@tahabakhit/pi-roam-agents",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Delegate current-directory tasks to private Pi Roam session workers",
   "type": "module",
   "license": "MIT",
@@ -9,6 +9,7 @@
     "pi-extension"
   ],
   "files": [
+    "index.js",
     "src",
     "server",
     "README.md",
@@ -16,7 +17,7 @@
   ],
   "pi": {
     "extensions": [
-      "./src/index.js"
+      "./index.js"
     ]
   },
   "scripts": {

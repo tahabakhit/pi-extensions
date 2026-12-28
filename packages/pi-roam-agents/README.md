@@ -4,7 +4,7 @@ Delegate from Pi CLI to a separate private Roam session per worker. The session 
 
 ## What runs where
 
-- **Pi CLI** loads `src/index.js` and registers `/agents`. It does not load
+- **Pi CLI** loads `index.js` and registers `/agents`. It does not load
   the server code or start Roam.
 - **Pi Roam** loads the [worker plugin](server/README.md) from `server/`.
   It provides the `cli-workers` command on the local owner socket and manages

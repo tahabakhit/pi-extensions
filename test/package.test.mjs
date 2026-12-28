@@ -27,7 +27,7 @@ for (const [name, modules, suites] of [
     // npm 12 keys the pack result by package name; older versions returned an array.
     const [artifact] = Object.values(JSON.parse(run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', temp], workspace)));
     assert.deepEqual(artifact.files.map(file => file.path).sort(), [
-      'CHANGELOG.md', 'LICENSE', 'README.md', 'package.json', 'src/index.js', ...modules.map(module => `src/${module}`),
+      'CHANGELOG.md', 'LICENSE', 'README.md', 'package.json', 'index.js', 'src/index.js', ...modules.map(module => `src/${module}`),
     ].sort());
     const archive = path.join(temp, artifact.filename);
     const digest = createHash('sha256').update(fs.readFileSync(archive)).digest('hex');
@@ -37,12 +37,12 @@ for (const [name, modules, suites] of [
     const manifest = JSON.parse(fs.readFileSync(path.join(extracted, 'package.json'), 'utf8'));
     assert.equal(manifest.name, `@tahabakhit/${name}`);
     assert.equal(manifest.publishConfig.access, 'public');
-    assert.deepEqual(manifest.pi.extensions, ['./src/index.js']);
+    assert.deepEqual(manifest.pi.extensions, ['./index.js']);
     assert.equal(manifest.pi.prompts, undefined);
     assert.equal(manifest.dependencies, undefined);
     assert.equal(manifest.scripts.preinstall, undefined);
     assert.equal(manifest.scripts.postinstall, undefined);
-    for (const file of ['src/index.js', ...modules.map(module => `src/${module}`)]) {
+    for (const file of ['index.js', 'src/index.js', ...modules.map(module => `src/${module}`)]) {
       assert.deepEqual(fs.readFileSync(path.join(extracted, file)), fs.readFileSync(path.join(workspace, file)));
       run(process.execPath, ['--check', path.join(extracted, file)], temp);
     }

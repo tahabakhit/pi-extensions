@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Show the npm package name without `:src` in Pi’s startup list.
+
 ## 0.1.0
 
 - Add `/rex propose <files...>` for a tool-free Pi worker to suggest changes to selected files in a clean linked worktree. Verify and display the diff without applying it.

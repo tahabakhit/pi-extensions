@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Show the npm package name without `:src` in Pi’s startup list.
+
 ## 0.1.0 — Pi UI
 
 - Rename the package to `@tahabakhit/pi-ui` and use the native Pi 1.10 editor.

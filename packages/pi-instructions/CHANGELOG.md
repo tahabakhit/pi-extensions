@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Show the npm package name without `:src` in Pi’s startup list.
+
 ## 0.3.0
 
 Use Pi’s loaded native templates for modes and snippets. Remove separate template directories and automatic learning.

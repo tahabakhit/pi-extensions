@@ -33,7 +33,7 @@ for archive in "$dist"/*.tgz; do
     pi-ui) command='' ;;
     pi-roam-agents)
       command=agents
-      jq -e '.pi.extensions == ["./src/index.js"]' "$package/package.json" >/dev/null
+      jq -e '.pi.extensions == ["./index.js"]' "$package/package.json" >/dev/null
       jq -e '.name == "tahabakhit.workers"' "$package/server/plugin.json" >/dev/null
       for file in package.json plugin.json plugin.ts server.ts tsconfig.json README.md; do
         cmp "$package/server/$file" "$root/packages/pi-roam-agents/server/$file"

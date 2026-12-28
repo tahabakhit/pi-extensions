@@ -2,13 +2,24 @@
 
 Delegate from Pi CLI to a separate private Roam session per worker. The session is visible in Roam as **CLI · name · id**. This adapter calls Roam's session worker directly, not a coordinator model or a subagent tab inside a shared Roam session.
 
+## What runs where
+
+- **Pi CLI** loads this extension. It registers `/agents` and the `roam__*`
+  tools without starting Roam or installing server code.
+- **Pi Roam** loads [the worker plugin](../../roam/cli-workers/README.md).
+  It provides the `cli-workers` command on Roam’s local owner socket and
+  manages the worker sessions. Stock Roam alone does not provide this command.
+
+Both run on the same machine. Use `/agents check` to test the connection
+and model availability before delegating. Rex does not need this plugin.
+
 ## Install
 
-[Install from GitHub](https://github.com/tahabakhit/pi-packages#install-from-github) with the filter `packages/pi-roam-agents/**`.
+[Install from GitHub](https://github.com/tahabakhit/pi-extensions#install-from-github) with the filter `packages/pi-roam-agents/**`.
 Use a separate profile for headless delegation. The retired `pi-agents`
 package is not required.
 
-You also need Pi CLI and Pi Roam 1.11, Codemode, a running default Roam
+You also need Pi CLI and Pi Roam (tested with 1.12.0), Codemode, a running default Roam
 instance on macOS or Linux, and GPT-6.3 Astra offered at Global through
 ChatGPT OAuth. Install the **server plugin** separately on the Roam host.
 Use the Git checkout shown by `pi list` on that host, not a development
@@ -22,6 +33,15 @@ pi-roam plugin list
 Check for `tahabakhit.workers`. Start a fresh Pi session and run
 `/agents check`. Expect version 1, gpt-6.3-astra and oauth. This check
 does not start an agent.
+
+### Changing checkouts
+
+Wait for workers to finish. Check `pi-roam plugin sources` for the current
+folder. Removing the source stops the plugin but keeps its data. Run
+`pi-roam plugin remove "$old_checkout/roam/cli-workers"` with `old_checkout`
+set to the old repository root. Repeat the install steps from the new checkout
+and verify `/agents check`. If installation fails, inspect the registered
+sources before reinstalling the original folder. Do not register both copies.
 
 ## Use
 

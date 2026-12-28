@@ -20,6 +20,11 @@ Pi reports it unavailable. The extension reads models_cache.json under
 CODEX_HOME (default ~/.codex), not Codex credentials. A local capability
 flag does not guarantee provider access.
 
+The local preset is `persistent`. Like [Codex 0.179.0](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/protocol/src/openai_models/reasoning_effort.rs#L36-L37),
+the extension sends `disabled` for that preset in Responses requests and
+effort updates. This is not the command to turn off the mode; use
+`/persistent off` for that.
+
 Allow clock__curr_time and Pi's structured system prompt. The extension
 uses the catalog deadline capped at 24 hours. It does not grant permissions
 or guarantee that work will continue until the deadline. Check for ongoing

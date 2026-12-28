@@ -42,6 +42,10 @@ globalThis.fetch = async (input, init) => {
   const body = JSON.parse(new Headers(init.headers).get("content-encoding") === "zstd"
     ? zlib.zstdDecompressSync(init.body).toString() : init.body);
   requests.push({ url, body });
+  if (body.reasoning?.effort === 'persistent' ||
+      body.input.some(i => i.type === 'configuration_update' && i.reasoning?.effort === 'persistent')) {
+    return Response.json({ error: { message: "Invalid value: 'persistent'" } }, { status: 400 });
+  }
   if (body.input.at(-1)?.type === 'compaction_trigger') return stream([item]);
   return respond(body);
 };
@@ -58,7 +62,7 @@ writeFileSync(authPath, JSON.stringify({ "openai-codex": {
 } }));
 const runtime = await ModelRuntime.create({ authPath, modelsPath: join(home, "models.json") });
 
-const active = body => (body.input.findLast(i => i.type === 'configuration_update')?.reasoning.effort ?? body.reasoning?.effort) === 'persistent';
+const active = body => (body.input.findLast(i => i.type === 'configuration_update')?.reasoning.effort ?? body.reasoning?.effort) === 'disabled';
 const clock = 'clock__curr_time';
 async function start(t, manager = SessionManager.create(home, home), extensionFactories = [], extraPaths = [], bindings = {}) {
   requests.length = 0;
@@ -95,6 +99,7 @@ test('real Pi queue, normal baseline, and disk resume', async t => {
   assert.match(followInput, /Persistent mode has ended/);
   assert.ok(followInput.lastIndexOf('Persistent mode has ended') < followInput.lastIndexOf('unrelated queued request'));
   const taskPrefix = requests[1].body.input;
+  assert.equal(taskPrefix.at(-1).reasoning.effort, 'disabled');
   assert.deepEqual(requests[2].body.input.slice(0, taskPrefix.length), taskPrefix);
   const prefix = requests[0].body.input;
   assert.deepEqual(requests[1].body.input.slice(0, prefix.length), prefix);
@@ -196,6 +201,7 @@ test('first persistent task replays from disk with normal effort restored, then 
   await s.prompt('first task');
   const first = requests.at(-1).body;
   assert.ok(active(first));
+  assert.equal(first.reasoning.effort, 'disabled');
   const resumed = await start(t, SessionManager.open(s.sessionManager.getSessionFile()));
   await resumed.prompt('ordinary');
   await resumed.prompt('/persistent on');

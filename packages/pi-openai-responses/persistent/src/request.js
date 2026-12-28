@@ -40,6 +40,10 @@ export function instructions(task) {
   ].join('\n');
 }
 
+// Codex ModelInfo::resolve_reasoning_effort maps the catalog preset
+// "persistent" to the Responses API value "disabled", including updates.
+export const persistentEffort = 'disabled';
+
 // Mirror Pi's effortBaseline: "initial" serialization. Only the pending effort
 // is ours. message_end records it on the actual assistant message, so Pi itself
 // reconstructs the prefix and emits a normal update when the task ends.
@@ -48,10 +52,10 @@ export function persistentRequest(body, previousEffort) {
   const last = input.at(-1);
   if (last?.type === 'configuration_update' && last.reasoning?.effort) input.pop();
   if (!previousEffort) {
-    return { ...body, input, reasoning: { ...body.reasoning, effort: 'persistent' } };
+    return { ...body, input, reasoning: { ...body.reasoning, effort: persistentEffort } };
   }
-  if (previousEffort !== 'persistent') {
-    input.push({ type: 'configuration_update', reasoning: { effort: 'persistent' } });
+  if (previousEffort !== persistentEffort) {
+    input.push({ type: 'configuration_update', reasoning: { effort: persistentEffort } });
   }
   return { ...body, input };
 }

@@ -1,0 +1,50 @@
+{
+  "name": "@tahabakhit/pi-flow",
+  "version": "0.1.0",
+  "description": "Planning, verified objectives, progress and independent side conversations for Pi",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "pi-package"
+  ],
+  "files": [
+    "index.ts",
+    "LICENSE",
+    "goal/index.ts",
+    "goal/README.md",
+    "goal/progress",
+    "goal/state.ts",
+    "goal/PROGRESS.md",
+    "plan/index.ts",
+    "plan/README.md",
+    "plan/questions.ts",
+    "btw/index.ts",
+    "btw/README.md",
+    "btw/src"
+  ],
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  },
+  "scripts": {
+    "test": "node --test goal/test/*.test.mjs plan/host.test.mjs btw/test/*.test.mjs test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "^1.10.0",
+    "typebox": "^1.3.27",
+    "@earendil-works/pi-ai": "^1.10.0",
+    "@earendil-works/pi-tui": "^1.10.0"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "^1.10.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tahabakhit/pi-packages.git",
+    "directory": "packages/pi-flow"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

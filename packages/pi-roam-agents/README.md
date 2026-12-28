@@ -4,14 +4,24 @@ Delegate from Pi CLI to a separate private Roam session per worker. The session 
 
 ## Install
 
-Requires Pi CLI and Pi Roam 1.11, Codemode, a running default Roam instance on macOS or Linux, and GPT-6.3 Astra offered at Global through ChatGPT OAuth. From the repository root:
+[Install from GitHub](https://github.com/tahabakhit/pi-packages#install-from-github) with the filter `packages/pi-roam-agents/**`.
+Use a separate profile for headless delegation. The retired `pi-agents`
+package is not required.
+
+You also need Pi CLI and Pi Roam 1.11, Codemode, a running default Roam
+instance on macOS or Linux, and GPT-6.3 Astra offered at Global through
+ChatGPT OAuth. Install the **server plugin** separately on the Roam host.
+Use the Git checkout shown by `pi list` on that host, not a development
+checkout. From its root:
 
 ```sh
 pi-roam plugin install "$PWD/roam/cli-workers"
-pi install "$PWD/packages/pi-roam-agents"
+pi-roam plugin list
 ```
 
-Do not enable the old pi-agents extension alongside this one. Run `/reload` and then `/agents check` in Pi. Expect version 1, gpt-6.3-astra and oauth. This check does not start an agent.
+Check for `tahabakhit.workers`. Start a fresh Pi session and run
+`/agents check`. Expect version 1, gpt-6.3-astra and oauth. This check
+does not start an agent.
 
 ## Use
 
@@ -34,4 +44,7 @@ Workers start in the current trusted folder, on This device, at medium thinking.
 
 The [server plugin](../../roam/cli-workers) accepts local owner-socket commands. It keeps the session mapping in the default Roam data directory under `cli-workers/`. Pi stores handles, not a second worker transcript; tasks and reports may appear in both products' histories. This adapter does not provide Rex panes, background shell jobs, roles, or a CLI timeout on Roam execution.
 
-To uninstall, use `pi remove "$PWD/packages/pi-roam-agents"` and `pi-roam plugin remove "$PWD/roam/cli-workers"` from the repository root. Stop active workers first. Removing the bridge does not erase Roam sessions.
+Stop active workers before uninstalling. From the same checkout root,
+run `pi-roam plugin remove "$PWD/roam/cli-workers"` before removing the
+checkout. Remove the Roam filter from the Pi profile and restart. Removing
+the bridge does not erase Roam sessions.

@@ -17,7 +17,7 @@ function run(command, args, cwd) {
   return result.stdout;
 }
 for (const [name, modules, suites] of [
-  ['pi-rex', [], ['rex.test.mjs']],
+  ['pi-rex', ['blocks.js', 'claude.js', 'cli.js', 'events.js', 'hax.js', 'opencode.js', 'paste.js', 'review-files.js', 'pi-turn.js', 'proposal.js', 'review.js', 'tasks.js', 'tools.js', 'workers.js', 'workspace.js'], ['rex.test.mjs', 'claude.test.mjs', 'hax.test.mjs', 'opencode.test.mjs', 'pi-turn.test.mjs', 'proposal.test.mjs', 'workers.test.mjs']],
   ['pi-ui', ['charts.js', 'footer.js', 'quota.js', 'timestamps.js', 'tools.js'], ['charts.test.mjs', 'statusline.test.mjs', 'timestamps.test.mjs', 'tools.test.mjs']],
 ]) {
   test(`${name} archive contains only public files and passes tests outside the checkout`, t => {
@@ -59,3 +59,26 @@ for (const [name, modules, suites] of [
     assert.match(run(process.execPath, ['--test', '--test-reporter=tap', ...suites.map(suite => `test/${suite}`)], extracted), /# fail 0/);
   });
 }
+
+test('consolidated archives exclude stray notes and the guard rejects explicit inclusion', t => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'pi-pack-docs-'));
+  t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(temp, 'scripts'));
+  fs.copyFileSync(path.join(root, 'scripts/pack.mjs'), path.join(temp, 'scripts/pack.mjs'));
+  for (const name of ['pi-flow', 'pi-openai-responses']) {
+    const dir = path.join(temp, 'packages', name);
+    fs.cpSync(path.join(root, 'packages', name), dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'NOTES.md'), 'Not for publication.');
+  }
+  run(process.execPath, ['scripts/pack.mjs', 'dist'], temp);
+  for (const file of fs.readdirSync(path.join(temp, 'dist')).filter(f => f.endsWith('.tgz'))) {
+    const listing = run('tar', ['-tzf', path.join(temp, 'dist', file)], temp);
+    assert.doesNotMatch(listing, /NOTES\.md/);
+    assert.match(listing, /package\/README\.md/);
+  }
+  const manifest = path.join(temp, 'packages/pi-flow/package.json');
+  const pkg = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+  pkg.files.push('NOTES.md');
+  fs.writeFileSync(manifest, JSON.stringify(pkg));
+  assert.throws(() => run(process.execPath, ['scripts/pack.mjs', 'invalid'], temp), /unexpected packed path NOTES\.md/);
+});

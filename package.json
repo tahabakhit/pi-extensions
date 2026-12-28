@@ -2,16 +2,26 @@
   "name": "pi-packages",
   "version": "0.0.0",
   "private": true,
-  "description": "Independently published Pi extensions by Taha Bakhit.",
+  "description": "Select individual Pi extensions from one Git source.",
   "type": "module",
   "workspaces": [
     "packages/*"
   ],
+  "pi": {
+    "extensions": [
+      "./packages/pi-flow/index.ts",
+      "./packages/pi-instructions/src/index.js",
+      "./packages/pi-openai-responses/index.ts",
+      "./packages/pi-rex/src/index.js",
+      "./packages/pi-roam-agents/src/index.js",
+      "./packages/pi-ui/src/index.js"
+    ]
+  },
   "scripts": {
     "test": "npm test --workspaces",
     "check": "npm test && node --test test/*.test.mjs"
   },
   "devDependencies": {
-    "@earendil-works/pi-coding-agent": "1.10.0"
+    "@earendil-works/pi-coding-agent": "1.11.0"
   }
 }

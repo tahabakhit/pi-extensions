@@ -1,0 +1,47 @@
+{
+  "name": "@tahabakhit/pi-instructions",
+  "version": "0.3.0",
+  "description": "Switch session modes and add reusable snippets to Pi messages.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Taha Bakhit",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "prompts",
+    "snippets"
+  ],
+  "files": [
+    "src/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "extensions": [
+      "./src/index.js"
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "^1.11.0",
+    "@earendil-works/pi-tui": "^1.11.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tahabakhit/pi-packages.git",
+    "directory": "packages/pi-instructions"
+  },
+  "homepage": "https://github.com/tahabakhit/pi-packages/tree/main/packages/pi-instructions",
+  "bugs": {
+    "url": "https://github.com/tahabakhit/pi-packages/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

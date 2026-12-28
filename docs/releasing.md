@@ -42,7 +42,8 @@ From a clean release checkout:
 out="$(mktemp -d)/packages"
 node scripts/pack.mjs "$out"
 sh tests/consumer.sh "$out"
-archive="$out/tahabakhit-pi-ui-0.1.0.tgz"
+version="$(jq -r .version packages/pi-ui/package.json)"
+archive="$out/tahabakhit-pi-ui-$version.tgz"
 tar -tzf "$archive"
 (cd "$out" && shasum -a 256 -c SHA256SUMS)
 ```
@@ -56,7 +57,7 @@ loads each archive through an isolated Pi CLI and checks registered commands.
 npm whoami
 npm publish "$archive" --ignore-scripts --access public --dry-run
 npm publish "$archive" --ignore-scripts --access public
-npm view @tahabakhit/pi-ui@0.1.0 dist.integrity
+npm view "@tahabakhit/pi-ui@$version" dist.integrity
 ```
 
 Match the registry integrity to the reviewed archive. On a timeout, check

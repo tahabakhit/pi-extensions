@@ -1,6 +1,6 @@
 {
   "name": "@tahabakhit/pi-rex",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Manage Rex workspaces, interactive reviews and read-only patch proposals from Pi.",
   "type": "module",
   "license": "MIT",
@@ -11,6 +11,7 @@
     "rex"
   ],
   "files": [
+    "index.js",
     "src/",
     "README.md",
     "CHANGELOG.md",
@@ -18,7 +19,7 @@
   ],
   "pi": {
     "extensions": [
-      "./src/index.js"
+      "./index.js"
     ]
   },
   "scripts": {

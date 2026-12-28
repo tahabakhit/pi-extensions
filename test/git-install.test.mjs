@@ -12,9 +12,12 @@ const source = 'git:github.com/tahabakhit/pi-extensions';
 
 test('Git entry points match the standalone packages', () => {
   const { pi } = JSON.parse(readFileSync(join(root, 'package.json')));
-  const paths = readdirSync(join(root, 'packages')).flatMap(name => {
+  const paths = readdirSync(join(root, 'packages')).map(name => {
     const pkg = JSON.parse(readFileSync(join(root, 'packages', name, 'package.json')));
-    return pkg.pi.extensions.map(path => './packages/' + name + '/' + path.replace(/^\.\//, ''));
+    // Pi includes subdirectories in compact npm labels (e.g. ":src").
+    assert.equal(pkg.pi.extensions.length, 1, name);
+    assert.match(pkg.pi.extensions[0], /^\.\/index\.(js|ts)$/, name);
+    return './packages/' + name + '/' + pkg.pi.extensions[0].slice(2);
   });
   assert.deepEqual(pi, { extensions: paths.sort() });
 });

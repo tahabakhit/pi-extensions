@@ -11,11 +11,34 @@ permissions:
 jobs:
   secrets:
     runs-on: ubuntu-latest
+    outputs:
+      releases: ${{ steps.plan.outputs.releases }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - run: docker run --rm -v "$PWD:/src:ro" zricethezav/gitleaks:v8.24.3 dir /src --redact
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node scripts/pack.mjs "$RUNNER_TEMP/archives"
+      - name: Scan source and unpacked npm archives
+        run: |
+          for archive in "$RUNNER_TEMP"/archives/*.tgz; do
+            dest="$RUNNER_TEMP/unpacked/$(basename "$archive" .tgz)"
+            mkdir -p "$dest"
+            tar -xzf "$archive" -C "$dest"
+          done
+          docker run --rm -v "$PWD:/src/repo:ro" -v "$RUNNER_TEMP/unpacked:/src/packages:ro" \
+            zricethezav/gitleaks:v8.24.3 dir /src --redact
+      - id: plan
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          releases=$(node scripts/release.mjs plan "$BASE" "$RUNNER_TEMP/archives")
+          echo "$releases"
+          echo "releases=$releases" >> "$GITHUB_OUTPUT"
   extensions:
     strategy:
       matrix:
@@ -33,3 +56,30 @@ jobs:
         run: npm install --no-save --ignore-scripts --no-fund --no-audit @earendil-works/pi-coding-agent@${{ matrix.pi }}
       - run: sh tests/offline.sh
       - run: node test/workflow-smoke.mjs node_modules/@earendil-works/pi-coding-agent
+  publish:
+    needs: [secrets, extensions]
+    if: >-
+      github.repository == 'tahabakhit/pi-extensions' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.secrets.outputs.releases != '' && needs.secrets.outputs.releases != '[]'
+    runs-on: ubuntu-latest
+    environment: npm
+    concurrency: npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node scripts/pack.mjs "$RUNNER_TEMP/archives"
+      - name: Publish verified version bumps to npm
+        env:
+          BASE: ${{ github.event.before }}
+          RELEASE_PLAN: ${{ needs.secrets.outputs.releases }}
+        run: node scripts/release.mjs publish "$BASE" "$RUNNER_TEMP/archives"

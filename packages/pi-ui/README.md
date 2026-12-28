@@ -4,7 +4,7 @@ One statusline and compact tool calls for Pi 1.10+. Uses your active Pi theme,
 including the default system palette. No settings file, font, prompt instructions,
 new tools or runtime dependencies beyond the Pi host.
 
-[Install from GitHub](https://github.com/tahabakhit/pi-packages#install-from-github) with the filter `packages/pi-ui/**`.
+[Install from GitHub](https://github.com/tahabakhit/pi-extensions#install-from-github) with the filter `packages/pi-ui/**`.
 Use **one** footer and timestamp writer. Remove Terminal UI, Frame or other
 replacements before enabling UI. This is not an automatic upgrade of the old
 npm package.

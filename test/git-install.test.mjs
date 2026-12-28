@@ -8,7 +8,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const source = 'git:github.com/tahabakhit/pi-packages';
+const source = 'git:github.com/tahabakhit/pi-extensions';
 
 test('Git entry points match the standalone packages', () => {
   const { pi } = JSON.parse(readFileSync(join(root, 'package.json')));
@@ -35,7 +35,7 @@ test('Git install keeps the documented interactive and headless profiles separat
   const git = (...args) => run('git', args);
   const pi = join(root, 'node_modules/.bin/pi');
   git('init', '-q', '--template=', '-b', 'main', fixture);
-  git('config', '--global', 'url.file://' + fixture + '.insteadOf', 'https://github.com/tahabakhit/pi-packages');
+  git('config', '--global', 'url.file://' + fixture + '.insteadOf', 'https://github.com/tahabakhit/pi-extensions');
   for (const file of ['package.json', 'package-lock.json', '.npmrc', 'packages']) {
     cpSync(join(root, file), join(fixture, file), { recursive: true, filter: p => basename(p) !== 'node_modules' });
   }
@@ -48,7 +48,7 @@ test('Git install keeps the documented interactive and headless profiles separat
   assert.ok(profile.packages[0].extensions.includes('packages/pi-ui/**'));
   writeFileSync(settings, example);
   run(pi, ['update', source]);
-  assert.match(run(pi, ['list']), /pi-packages \(filtered\)/);
+  assert.match(run(pi, ['list']), /pi-extensions \(filtered\)/);
 
   function check(expected, extensions) {
     if (extensions) writeFileSync(settings, JSON.stringify({ packages: [{ source, extensions }] }));

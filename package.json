@@ -1,5 +1,5 @@
 {
-  "name": "pi-packages",
+  "name": "pi-extensions",
   "version": "0.0.0",
   "private": true,
   "description": "Select individual Pi extensions from one Git source.",

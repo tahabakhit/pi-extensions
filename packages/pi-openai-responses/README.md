@@ -1,6 +1,6 @@
 # @tahabakhit/pi-openai-responses
 
-[Install from GitHub](https://github.com/tahabakhit/pi-packages#install-from-github) with the filter `packages/pi-openai-responses/**`.
+[Install from GitHub](https://github.com/tahabakhit/pi-extensions#install-from-github) with the filter `packages/pi-openai-responses/**`.
 Remove previous Compact and Persistent registrations first. No workflow extension required.
 
 - [Compaction](compact/README.md): Pi schedules compaction. Use `/codex-compact` to inspect the route and settings. Existing `pi-codex-compact.json` and checkpoint formats are retained. Back up sessions before switching.

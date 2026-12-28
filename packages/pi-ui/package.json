@@ -35,12 +35,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tahabakhit/pi-packages.git",
+    "url": "git+https://github.com/tahabakhit/pi-extensions.git",
     "directory": "packages/pi-ui"
   },
-  "homepage": "https://github.com/tahabakhit/pi-packages/tree/main/packages/pi-ui",
+  "homepage": "https://github.com/tahabakhit/pi-extensions/tree/main/packages/pi-ui",
   "bugs": {
-    "url": "https://github.com/tahabakhit/pi-packages/issues"
+    "url": "https://github.com/tahabakhit/pi-extensions/issues"
   },
   "engines": {
     "node": ">=22.19.0"

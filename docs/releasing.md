@@ -2,22 +2,19 @@
 
 ## Git distribution
 
-Pi installs from [tahabakhit/pi-packages](https://github.com/tahabakhit/pi-packages).
-The root manifest lists the extension entry points; each workspace remains
-independently packable. Keep the root private to npm. There is no installer
-script or automatic publication from another repository.
+Develop directly in [tahabakhit/pi-extensions](https://github.com/tahabakhit/pi-extensions).
+Pi installs from this repository. The root manifest lists extension entry
+points and remains private to npm. No mirror, export or npm publish is needed.
 
-1. Start from the public branch in a separate checkout. Compare both trees,
-   including public-only changes. Transfer reviewed files, never private Git
-   history, local settings, transcripts or credentials. Inspect removals,
-   licensing, package entry points and install scripts.
-2. Run the checks below. The Git test uses a local repository in a temporary
-   home and file-only Git transport. It verifies the README profile, Roam
-   isolation, workflow filters, empty selection and removal on a real Pi CLI.
-3. Scan the staged public diff, review the commit identity and sign off on
-   the exact public diff before pushing. Check CI, then repeat the
-   [install](../README.md#install-from-github) in a fresh profile against
-   the public commit. Only then migrate existing installations.
+1. Branch from public `main` and review the diff, including licenses,
+   package entry points and install scripts. Keep local settings, transcripts,
+   credentials and private Git history out of the repository.
+2. Run the checks below. The Git test uses a temporary home and a file-only
+   Git remote. It checks the README profile, Roam isolation, workflow filters,
+   empty selection and removal with a real Pi CLI.
+3. Scan the staged diff before committing. Verify the commit identity and
+   open a pull request. After CI and merge, repeat the
+   [install](../README.md#install-from-github) in a fresh profile.
 
 ## Checks
 
@@ -34,9 +31,7 @@ sh scripts/check-release.sh
 ```
 
 The scanner reads the Git index, history and unpacked archives. Run it
-after staging and again on the final commit. Never make a private development
-repository public as a shortcut: export only reviewed source into a clean
-public history. Check the release commit and CI before publishing.
+after staging and again on the final commit.
 
 ## Optional npm archives
 

@@ -4,7 +4,7 @@ Use `/rex` to open native Rex workspaces, run shell tasks and get independent
 code reviews in visible, interactive panes. You can take over a worker or
 leave it open. A patch proposal shows a diff; it never applies it.
 
-[Install from GitHub](https://github.com/tahabakhit/pi-packages#install-from-github) with the filter `packages/pi-rex/**`.
+[Install from GitHub](https://github.com/tahabakhit/pi-extensions#install-from-github) with the filter `packages/pi-rex/**`.
 
 **Preview.** Start with a one-session trial. Real Pi TUIs and disposable Rex
 servers passed tests with synthetic providers. Interaction with an attached
@@ -21,7 +21,7 @@ API revision 75. Use Node 24 to match CI. No extra Rex plugin, daemon,
 skill or Codemode setup is required for workspace commands or managed reviews.
 
 To try the source before adopting the Git profile, use a **local Rex terminal**
-in a checkout of [pi-packages](https://github.com/tahabakhit/pi-packages):
+in a checkout of [pi-extensions](https://github.com/tahabakhit/pi-extensions):
 
 ```sh
 pi --version

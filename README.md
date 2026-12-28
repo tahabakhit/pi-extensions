@@ -19,7 +19,7 @@ without Roam or autonomous goals.
 {
   "packages": [
     {
-      "source": "git:github.com/tahabakhit/pi-packages",
+      "source": "git:github.com/tahabakhit/pi-extensions",
       "extensions": [
         "packages/pi-ui/**",
         "packages/pi-instructions/**",
@@ -37,13 +37,21 @@ Do not add a second entry for the same repository. Omitting `extensions` or
 running an unfiltered `pi install` enables **all six**. An empty array enables none.
 
 ```sh
-pi update git:github.com/tahabakhit/pi-packages
+pi update git:github.com/tahabakhit/pi-extensions
 pi list
 ```
 
-Check for `pi-packages (filtered)` and its install path. In a new session
+Check for `pi-extensions (filtered)` and its install path. In a new session
 inside Rex, check the footer, `/mode` and `/rex doctor`. These checks need
 no model turn. UI may check the active provider's quota.
+
+### Moving from `pi-packages`
+
+Change the existing Git source to `git:github.com/tahabakhit/pi-extensions`
+and keep its filters. Do not add a second entry. Run the update command above.
+Pi uses a new checkout for the new name. If you installed the Roam server
+plugin, [switch its source](packages/pi-roam-agents/README.md#changing-checkouts)
+before retiring the old checkout.
 
 ## Choose extensions
 
@@ -68,7 +76,7 @@ commands. Change the pin explicitly to upgrade. Check `pi list` after changes.
 
 Remove one pattern to disable that extension. Before removing the whole
 source, hand off workers and remove any Roam server plugin installed from
-this checkout. Then use `pi remove git:github.com/tahabakhit/pi-packages`
+this checkout. Then use `pi remove git:github.com/tahabakhit/pi-extensions`
 and restart Pi. Removing a package does not stop external jobs.
 
 ## Develop

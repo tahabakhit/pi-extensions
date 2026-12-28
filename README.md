@@ -6,10 +6,9 @@ Review the source and [migration notes](docs/consolidation.md) first.
 
 ## Install from npm
 
-**First release pending.** Use the [Git install](#install-from-github)
-until the versions you want are published. Check the scope, version and
-repository before installing. These are the commands for an interactive
-profile once the packages are available:
+Check the package name, version and repository before installing. Choose
+only the extensions you need. For an interactive profile with a footer,
+prompt controls and Rex:
 
 ```sh
 pi install npm:@tahabakhit/pi-ui
@@ -18,8 +17,7 @@ pi install npm:@tahabakhit/pi-rex
 pi list
 ```
 
-Use only the packages you need. For a headless Roam host, install
-`npm:@tahabakhit/pi-roam-agents` and [register its server plugin](packages/pi-roam-agents/README.md#install).
+For a headless Roam host, run `pi install npm:@tahabakhit/pi-roam-agents` and [register its server plugin](packages/pi-roam-agents/README.md#install).
 For the other extensions, see the [package list](#choose-extensions).
 
 **Switching from Git:** verify the npm releases first. Back up your settings.

@@ -25,7 +25,7 @@ ChatGPT OAuth. The CLI and plugin are distributed together but registered
 separately. Use a dedicated headless profile if you do not want Roam tools
 in interactive sessions.
 
-1. After npm publication, run `pi install npm:@tahabakhit/pi-roam-agents`.
+1. Run `pi install npm:@tahabakhit/pi-roam-agents`.
    For [Git installs](https://github.com/tahabakhit/pi-extensions#install-from-github),
    select only `packages/pi-roam-agents/**`. Run `pi list`.
 2. In the package directory shown by `pi list` (for Git, enter

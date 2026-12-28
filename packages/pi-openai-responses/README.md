@@ -1,6 +1,6 @@
 # @tahabakhit/pi-openai-responses
 
-After publication: `pi install npm:@tahabakhit/pi-openai-responses`.
+Install: `pi install npm:@tahabakhit/pi-openai-responses`.
 For [Git installs](https://github.com/tahabakhit/pi-extensions#install-from-github), select `packages/pi-openai-responses/**`.
 Remove previous Compact and Persistent registrations first. No workflow extension required.
 

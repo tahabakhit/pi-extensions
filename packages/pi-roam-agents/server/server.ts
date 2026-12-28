@@ -23,6 +23,8 @@ export default defineFacet(host => {
       async run(context, args) {
         if (!args || typeof args !== "object" || Array.isArray(args)) throw Error("Missing worker action");
         const { action, scope, id, request, name, cwd, text } = args;
+        // Local capability probe only. Do not open a workspace or look up providers.
+        if (action === "ping") return { plugin: cliWorkers.name, version: 1 };
         const server = runtime.value;
         return server.host.root(async (ctx): Promise<JsonValue> => {
           const things = await ctx.get(Things, {});

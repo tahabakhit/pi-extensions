@@ -16,7 +16,34 @@ export default function extension(pi) { register(pi, call); }
 
 export function register(pi, rpc, interval = 2000) {
   let owner;
-  function restore(_, ctx) {
+  let visible = false;
+  const tools = [];
+  function expose(available) {
+    if (visible === available) return;
+    visible = available;
+    // Disabling a deferred tool alone would leave it callable from Codemode.
+    for (const tool of tools) pi.registerTool({ ...tool, exposure: available ? 'deferred' : 'hidden' });
+  }
+
+  async function probe(o, ctx) {
+    if (!ctx.isProjectTrusted()) {
+      expose(false);
+      return false;
+    }
+    const signal = AbortSignal.any([o.abort.signal, AbortSignal.timeout(750)]);
+    let available = false;
+    try {
+      const reply = await rpc({ action: 'ping' }, signal);
+      available = reply?.version === 1 && reply.plugin === 'tahabakhit.workers';
+    } catch {
+      // Missing sockets, old plugins and timeouts mean no delegation.
+    }
+    if (owner !== o || o.abort.signal.aborted) return false;
+    expose(available && !signal.aborted && ctx.isProjectTrusted());
+    return visible;
+  }
+
+  async function restore(_, ctx) {
     owner?.abort.abort();
     const cwd = realpathSync(ctx.cwd);
     const scope = createHash('sha256').update(ctx.sessionManager.getSessionId()).digest('hex').slice(0, 32);
@@ -26,9 +53,13 @@ export function register(pi, rpc, interval = 2000) {
       const row = entry.data;
       if (row?.scope === scope && row.cwd === cwd) owner.workers.set(row.name, row);
     }
+    await probe(owner, ctx);
   }
   pi.on('session_start', restore);
   pi.on('session_tree', restore);
+  pi.on('before_agent_start', async (_, ctx) => {
+    if (owner && visible) await probe(owner, ctx);
+  });
   pi.on('session_shutdown', () => { owner?.abort.abort(); owner = undefined; });
 
   function remember(o, row) {
@@ -68,6 +99,10 @@ export function register(pi, rpc, interval = 2000) {
     const o = requireOwner(ctx);
     const cancel = signal ? AbortSignal.any([signal, o.abort.signal]) : o.abort.signal;
     cancel.throwIfAborted();
+    if (action === 'spawn' || action === 'send') {
+      if (!await probe(o, ctx)) throw new Error('Roam worker plugin unavailable. Run /agents check.');
+      cancel.throwIfAborted();
+    }
     if (action === 'list') return { workers: list(o) };
     let row = o.workers.get(args.name);
     if (action === 'spawn' && row) throw new Error('Name exists. Use roam__send or roam__status.');
@@ -106,8 +141,8 @@ export function register(pi, rpc, interval = 2000) {
   }
 
   function tool(action, description, properties, required) {
-    pi.registerTool({
-      name: 'roam__' + action, label: 'Roam ' + action, description, namespace, exposure: 'deferred',
+    tools.push({
+      name: 'roam__' + action, label: 'Roam ' + action, description, namespace,
       parameters: { type: 'object', properties, required, additionalProperties: false },
       outputSchema: { type: 'object', additionalProperties: true },
       async execute(_, args, signal, _update, ctx) {
@@ -128,7 +163,11 @@ export function register(pi, rpc, interval = 2000) {
         const [action, worker, extra] = args.trim().split(/\s+/);
         if (extra || !['', 'check', 'status', 'stop'].includes(action) || (!!worker !== ['status','stop'].includes(action)))
           throw new Error('Usage: /agents [check|status NAME|stop NAME]');
-        const result = action === 'check' ? await rpc({ action }) :
+        const o = requireOwner(ctx);
+        if (action === 'check' && !await probe(o, ctx)) {
+          throw new Error('Roam worker plugin unavailable. Check pi-roam status and install the matching server/ plugin.');
+        }
+        const result = action === 'check' ? await rpc({ action }, o.abort.signal) :
           await run(action || 'list', { name: worker }, undefined, ctx);
         ctx.ui.notify(clean(JSON.stringify(result, null, 2)), 'info');
       } catch (error) { ctx.ui.notify(clean(error.message), 'error'); }

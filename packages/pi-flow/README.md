@@ -1,6 +1,7 @@
 # @tahabakhit/pi-flow
 
-[Install from GitHub](https://github.com/tahabakhit/pi-extensions#install-from-github) with the filter `packages/pi-flow/**`.
+After publication: `pi install npm:@tahabakhit/pi-flow`.
+For [Git installs](https://github.com/tahabakhit/pi-extensions#install-from-github), select `packages/pi-flow/**`.
 
 Use **/flow** for the current plan phase, goal, limits, checklist and next action. No provider extension required.
 

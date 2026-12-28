@@ -1,7 +1,8 @@
 # Pi Instructions
 
 Use native Pi prompts as persistent instructions or combine several on a message.
-[Install from GitHub](https://github.com/tahabakhit/pi-extensions#install-from-github) with the filter `packages/pi-instructions/**`.
+After publication: `pi install npm:@tahabakhit/pi-instructions`.
+For [Git installs](https://github.com/tahabakhit/pi-extensions#install-from-github), select `packages/pi-instructions/**`.
 
 The extension uses the native Markdown prompts Pi already loads. It ships no
 templates. Add your own Markdown file to `~/.pi/agent/prompts/` or choose

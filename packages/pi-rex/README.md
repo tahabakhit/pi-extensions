@@ -4,7 +4,8 @@ Use `/rex` to open native Rex workspaces, run shell tasks and get independent
 code reviews in visible, interactive panes. You can take over a worker or
 leave it open. A patch proposal shows a diff; it never applies it.
 
-[Install from GitHub](https://github.com/tahabakhit/pi-extensions#install-from-github) with the filter `packages/pi-rex/**`.
+After publication: `pi install npm:@tahabakhit/pi-rex`.
+For [Git installs](https://github.com/tahabakhit/pi-extensions#install-from-github), select `packages/pi-rex/**`.
 
 **Preview.** Start with a one-session trial. Real Pi TUIs and disposable Rex
 servers passed tests with synthetic providers. Interaction with an attached
@@ -335,14 +336,15 @@ Pi never retries a creation after an ambiguous reply or closes existing panes.
 
 ## Optional installation and rollback
 
-Use the Git profile above for a persistent install. Avoid duplicate sources
+Use one of the installation sources above. Avoid duplicate sources
 or a second Rex context hook. The [Rex skill](https://www.superlogical.com/rex/docs/automate/agent-skill)
 teaches the parent CLI commands; managed workflows do not require it.
 Use `/rex review` instead of the retired `/code-review` command. Headless
 Pi Roam delegation is a separate extension.
 
-To disable Rex, hand off workers and inspect shell tasks. Remove the Rex
-filter, keep the `extensions` array and restart Pi. This does not stop
+To disable Rex, hand off workers and inspect shell tasks. For npm, run
+`pi remove npm:@tahabakhit/pi-rex`. For Git, remove the Rex filter but keep
+the `extensions` array. Restart Pi. This does not stop
 running processes or erase evidence. A one-session trial needs no uninstall.
 
 ## Startup

@@ -4,7 +4,7 @@ Use `/rex` to open native Rex workspaces, run shell tasks and get independent
 code reviews in visible, interactive panes. You can take over a worker or
 leave it open. A patch proposal shows a diff; it never applies it.
 
-After publication: `pi install npm:@tahabakhit/pi-rex`.
+Install: `pi install npm:@tahabakhit/pi-rex`.
 For [Git installs](https://github.com/tahabakhit/pi-extensions#install-from-github), select `packages/pi-rex/**`.
 
 **Preview.** Start with a one-session trial. Real Pi TUIs and disposable Rex

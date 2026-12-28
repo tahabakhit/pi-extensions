@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
 - Add `/rex propose <files...>` for a tool-free Pi worker to suggest changes to selected files in a clean linked worktree. Verify and display the diff without applying it.
 - Add Codemode-only `rex_spawn`, `rex_status` and `rex_stop` for managed reviews. Set `PI_REX_MAX_WORKERS` to 1–8 (default 3). Confirm `/rex stop ID` to interrupt a running Pi, Claude Code, Hax or OpenCode reviewer without closing its pane.
@@ -13,7 +13,4 @@
 - Add tracked shell tasks, TCP listener discovery, a pane picker and shell workspace layouts.
 - Check native block support on demand. Open a file browser with `/rex files`, preview a path or selection with `/rex view`, and launch both with `/rex workspace explore`.
 - Use atomic splits for supported local servers. Include visible non-shell blocks in `/rex panes` while keeping port inspection terminal-only.
-
-## 0.1.0
-
 - Add cached Rex session context without automatic naming.

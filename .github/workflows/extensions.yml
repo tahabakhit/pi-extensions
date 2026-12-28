@@ -23,10 +23,15 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: node scripts/pack.mjs "$RUNNER_TEMP/archives"
-      - run: |
-          docker run --rm -v "$PWD:/src:ro" zricethezav/gitleaks:v8.24.3 dir /src --redact
-          docker run --rm --user "$(id -u):$(id -g)" -v "$RUNNER_TEMP/archives:/archives:ro" \
-            zricethezav/gitleaks:v8.24.3 dir /archives --max-archive-depth 4 --redact
+      - name: Scan source and unpacked npm archives
+        run: |
+          for archive in "$RUNNER_TEMP"/archives/*.tgz; do
+            dest="$RUNNER_TEMP/unpacked/$(basename "$archive" .tgz)"
+            mkdir -p "$dest"
+            tar -xzf "$archive" -C "$dest"
+          done
+          docker run --rm -v "$PWD:/src/repo:ro" -v "$RUNNER_TEMP/unpacked:/src/packages:ro" \
+            zricethezav/gitleaks:v8.24.3 dir /src --redact
       - id: plan
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

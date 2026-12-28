@@ -403,8 +403,12 @@ owned('follow-up uses edited draft, not superseded nested text, and exit drops i
 owned('passive progress and Roam stay locked in Plan; only a confirmed saved plan starts Goal', async t => {
   const manager = SessionManager.inMemory(home)
   const goal = fileURLToPath(new URL('../goal', import.meta.url))
-  const roam = fileURLToPath(new URL('../../pi-roam-agents', import.meta.url))
-  const h = await host(t, manager, [], true, [goal, roam])
+  const { register } = await import('../../pi-roam-agents/src/index.js')
+  const roam = pi => register(pi, async ({ action }) => {
+    assert.equal(action, 'ping')
+    return { plugin: 'tahabakhit.workers', version: 1 }
+  })
+  const h = await host(t, manager, [roam], true, [goal])
   const start = () => h.runner.getCommand('goal').handler('--from-plan', h.ctx)
   await h.command('start')
   for (const code of ['return await tools.update_progress({steps:[]})', 'return await tools.roam__list({})']) {

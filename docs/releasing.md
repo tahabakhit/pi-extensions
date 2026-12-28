@@ -1,10 +1,11 @@
 # Release Pi extensions
 
-## Git distribution
+## Distribution
 
 Develop directly in [tahabakhit/pi-extensions](https://github.com/tahabakhit/pi-extensions).
-Pi installs from this repository. The root manifest lists extension entry
-points and remains private to npm. No mirror, export or npm publish is needed.
+Publish the six workspaces independently. The root manifest is for Git
+profiles and remains private to npm. Roam's server ships inside
+`@tahabakhit/pi-roam-agents`; it is not a seventh package.
 
 1. Branch from public `main` and review the diff, including licenses,
    package entry points and install scripts. Keep local settings, transcripts,
@@ -33,7 +34,7 @@ sh scripts/check-release.sh
 The scanner reads the Git index, history and unpacked archives. Run it
 after staging and again on the final commit.
 
-## Optional npm archives
+## Build npm archives
 
 From a clean release checkout:
 

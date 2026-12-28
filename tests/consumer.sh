@@ -31,7 +31,14 @@ for archive in "$dist"/*.tgz; do
   case "${package##*/}" in
     pi-rex) command=rex ;;
     pi-ui) command='' ;;
-    pi-roam-agents) command=agents ;;
+    pi-roam-agents)
+      command=agents
+      jq -e '.pi.extensions == ["./src/index.js"]' "$package/package.json" >/dev/null
+      jq -e '.name == "tahabakhit.workers"' "$package/server/plugin.json" >/dev/null
+      for file in package.json plugin.json plugin.ts server.ts tsconfig.json README.md; do
+        cmp "$package/server/$file" "$root/packages/pi-roam-agents/server/$file"
+      done
+      ;;
     pi-instructions) command='mode snippets' ;;
     pi-flow) command='btw flow goal plan progress' ;;
     pi-openai-responses) command='codex-compact openai persistent' ;;

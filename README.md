@@ -1,14 +1,39 @@
 # Pi extensions
 
-Choose extensions for the [Pi](https://pi.dev) coding agent. Pi manages one
-Git checkout per profile. No separate clone, build step or npm release needed.
+Choose individual extensions for the [Pi coding agent](https://pi.dev).
+Tested with Node 24 and Pi 1.11.0 and 1.12.0. Extensions run as your user.
+Review the source and [migration notes](docs/consolidation.md) first.
+
+## Install from npm
+
+**First release pending.** Use the [Git install](#install-from-github)
+until the versions you want are published. Check the scope, version and
+repository before installing. These are the commands for an interactive
+profile once the packages are available:
+
+```sh
+pi install npm:@tahabakhit/pi-ui
+pi install npm:@tahabakhit/pi-instructions
+pi install npm:@tahabakhit/pi-rex
+pi list
+```
+
+Use only the packages you need. For a headless Roam host, install
+`npm:@tahabakhit/pi-roam-agents` and [register its server plugin](packages/pi-roam-agents/README.md#install).
+For the other extensions, see the [package list](#choose-extensions).
+
+**Switching from Git:** verify the npm releases first. Back up your settings.
+Remove only the matching Git filters before enabling the npm packages. If
+switching the entire profile, remove the Git registration instead. Never
+leave a Git package with no `extensions` key: that enables every extension.
+For Roam, [switch the server source](packages/pi-roam-agents/README.md#changing-checkouts)
+before deleting its previous directory. Restart Pi and check `pi list`.
 
 ## Install from GitHub
 
-Use Git and the Node version of Pi (tested with Node 24 and Pi 1.11.0 and
-1.12.0). Review the source before installing: extensions run as your user.
-Back up your settings and remove [older registrations](docs/consolidation.md)
-for the same features first.
+**Existing Roam users:** the plugin has moved. Before `pi update`, follow
+[the server migration](packages/pi-roam-agents/README.md#changing-checkouts)
+so Roam does not lose the folder it loads.
 
 In `~/.pi/agent/settings.json`, add the following configuration. If you
 already have a `packages` array, append only the object inside it.
@@ -55,14 +80,14 @@ before retiring the old checkout.
 
 ## Choose extensions
 
-| Filter | What it adds |
-| --- | --- |
-| `packages/pi-ui/**` | [UI](packages/pi-ui/README.md): a footer, compact tool calls, charts and timestamps. Use only one footer. |
-| `packages/pi-instructions/**` | [Instructions](packages/pi-instructions/README.md): use native prompts as modes or stack snippets with Alt+S. |
-| `packages/pi-rex/**` | [Rex](packages/pi-rex/README.md): interactive workers, code reviews, file panes and patch previews. |
-| `packages/pi-roam-agents/**` | [Roam agents](packages/pi-roam-agents/README.md): delegate via Codemode to a separate Roam session with its own permissions. |
-| `packages/pi-flow/**` | [Flow](packages/pi-flow/README.md): plans, objectives, progress and side questions. Goals can edit files and consume quota. |
-| `packages/pi-openai-responses/**` | [OpenAI Responses](packages/pi-openai-responses/README.md): reasoning, output controls and remote compaction. |
+| npm source | Git filter | What it adds |
+| --- | --- | --- |
+| `npm:@tahabakhit/pi-ui` | `packages/pi-ui/**` | [UI](packages/pi-ui/README.md): a footer, compact tool calls, charts and timestamps. Use only one footer. |
+| `npm:@tahabakhit/pi-instructions` | `packages/pi-instructions/**` | [Instructions](packages/pi-instructions/README.md): use native prompts as modes or stack snippets with Alt+S. |
+| `npm:@tahabakhit/pi-rex` | `packages/pi-rex/**` | [Rex](packages/pi-rex/README.md): interactive workers, code reviews, file panes and patch previews. |
+| `npm:@tahabakhit/pi-roam-agents` | `packages/pi-roam-agents/**` | [Roam agents](packages/pi-roam-agents/README.md): delegate via Codemode to a separate Roam session with its own permissions. |
+| `npm:@tahabakhit/pi-flow` | `packages/pi-flow/**` | [Flow](packages/pi-flow/README.md): plans, objectives, progress and side questions. Goals can edit files and consume quota. |
+| `npm:@tahabakhit/pi-openai-responses` | `packages/pi-openai-responses/**` | [OpenAI Responses](packages/pi-openai-responses/README.md): reasoning, output controls and remote compaction. |
 
 [Prompt templates](https://github.com/tahabakhit/skills/blob/main/docs/prompts.md)
 are separate. Other harnesses do not load Pi extensions; Rex can open
@@ -70,7 +95,11 @@ supported harnesses in their own terminals.
 
 ## Update or remove
 
-Repeat the update command to follow the default branch. For reproducible
+For npm, use `pi update npm:@tahabakhit/pi-ui` or `pi remove npm:@tahabakhit/pi-ui`
+with the installed package name. Append `@<version>` to the source when
+installing to pin an exact release.
+
+For Git, repeat the update command to follow the default branch. For reproducible
 installs, append `@<commit>` to the Git source and use that same source in
 commands. Change the pin explicitly to upgrade. Check `pi list` after changes.
 

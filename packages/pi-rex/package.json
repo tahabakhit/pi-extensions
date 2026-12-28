@@ -1,7 +1,7 @@
 {
   "name": "@tahabakhit/pi-rex",
   "version": "0.1.0",
-  "description": "Add Rex terminal context to Pi without automatic session naming.",
+  "description": "Manage Rex workspaces, interactive reviews and read-only patch proposals from Pi.",
   "type": "module",
   "license": "MIT",
   "author": "Taha Bakhit",

@@ -23,7 +23,14 @@ for (const name of fs.readdirSync(root).sort()) {
   for (const entry of ['LICENSE', 'README.md', ...manifest.pi.extensions]) {
     if (!paths.includes(entry.replace(/^\.\//, ''))) throw Error(name + ': missing ' + entry);
   }
+  const server = name === 'pi-roam-agents'
+    ? ['README.md', 'package.json', 'plugin.json', 'plugin.ts', 'server.ts', 'tsconfig.json'].map(f => 'server/' + f)
+    : [];
+  for (const file of server) {
+    if (!paths.includes(file)) throw Error(name + ': missing ' + file);
+  }
   for (const path of paths) {
+    if (server.includes(path)) continue;
     if (!/^(?:package\.json|LICENSE|(?:(?:goal|plan|btw|compact|persistent)\/)?(?:(?:README|PROGRESS|CHANGELOG)\.md|(?:(?:src|progress)\/)?[\w-]+\.(?:js|ts)))$/.test(path))
       throw Error(name + ': unexpected packed path ' + path);
   }

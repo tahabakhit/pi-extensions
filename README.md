@@ -1,52 +1,86 @@
 # Pi extensions
 
-Independent extensions for Pi. Cloning this repository does not install or enable anything; pick the package you want. The workspace root is not an installable Pi bundle.
+Choose extensions for the [Pi](https://pi.dev) coding agent. Pi manages one
+Git checkout per profile. No separate clone, build step or npm release needed.
 
-| Package | What it does |
-| --- | --- |
-| [Roam agents](packages/pi-roam-agents/README.md) | Delegate from Pi CLI to private Pi Roam sessions (Codemode) |
-| [Rex](packages/pi-rex/README.md) | Add Rex pane context without automatic session naming |
-| [Persistent](packages/pi-persistent/README.md) | Opt in to persistent Codex reasoning for one task |
-| [Goal](packages/pi-goal/README.md) | Passive [progress tracking](packages/pi-goal/PROGRESS.md) and opt-in bounded objectives |
-| [UI](packages/pi-ui/README.md) | Single statusline, compact tool calls, charts and transcript timestamps |
-| [BTW](packages/pi-btw/README.md) | Optional side questions with `/btw` |
-| [Compact](packages/pi-compact/README.md) | Provider checkpoints and `/codex-compact` |
-| [Plan](packages/pi-plan/README.md) | Read-only `/plan` workflow |
+## Install from GitHub
 
-Use [native prompts](prompts/) for one-off requests such as `/verify`, `/mentor`
-and `/review-change`. See [migration and rollback](docs/consolidation.md)
-before upgrading from separate Progress, Finish, Gateway or Instructions packages.
+Use Git and the Node version of Pi (tested with Node 24 and Pi 1.11.0 and
+1.12.0). Review the source before installing: extensions run as your user.
+Back up your settings and remove [older registrations](docs/consolidation.md)
+for the same features first.
 
-## Install one extension
+In `~/.pi/agent/settings.json`, add the following configuration. If you
+already have a `packages` array, append only the object inside it.
+This example gives an interactive terminal the UI, prompt controls and Rex,
+without Roam or autonomous goals.
 
-Use Node 24 and Pi. Start from source while a package is awaiting its first npm release:
-
-```sh
-gh repo clone tahabakhit/pi-packages
-cd pi-packages
-npm ci --ignore-scripts --no-audit --no-fund
-pi -ne -e "$PWD/packages/pi-ui"
+```json
+{
+  "packages": [
+    {
+      "source": "git:github.com/tahabakhit/pi-packages",
+      "extensions": [
+        "packages/pi-ui/**",
+        "packages/pi-instructions/**",
+        "packages/pi-rex/**"
+      ]
+    }
+  ]
+}
 ```
 
-Try a completed tool call and expand it with Ctrl+O. To keep the extension,
-run `pi install "$PWD/packages/pi-ui"` and keep the checkout in place.
-For packages available in the registry, use `pi install npm:@tahabakhit/pi-ui`
-instead. Check `pi list`, then start a fresh session. To uninstall, run
-`pi remove` with the same source. Do not register both sources.
+Keep only the entries you need. For a **headless Roam** profile, replace
+the array of extension patterns with `["packages/pi-roam-agents/**"]`
+and [set up the server plugin](packages/pi-roam-agents/README.md#install).
+Do not add a second entry for the same repository. Omitting `extensions` or
+running an unfiltered `pi install` enables **all six**. An empty array enables none.
 
-- UI replaces Terminal UI. Use one footer and timestamp writer. See the [migration guide](docs/migrate-0.2.md).
-- Persistent, Goal and detached Roam reports can consume additional quota. Roam requires a separate [server plugin](roam/cli-workers/README.md) and does not inherit CLI restrictions.
-- Use Pi's AGENTS.md for standing instructions and a review skill for occasional reviews. Neither needs an always-on extension.
+```sh
+pi update git:github.com/tahabakhit/pi-packages
+pi list
+```
+
+Check for `pi-packages (filtered)` and its install path. In a new session
+inside Rex, check the footer, `/mode` and `/rex doctor`. These checks need
+no model turn. UI may check the active provider's quota.
+
+## Choose extensions
+
+| Filter | What it adds |
+| --- | --- |
+| `packages/pi-ui/**` | [UI](packages/pi-ui/README.md): a footer, compact tool calls, charts and timestamps. Use only one footer. |
+| `packages/pi-instructions/**` | [Instructions](packages/pi-instructions/README.md): use native prompts as modes or stack snippets with Alt+S. |
+| `packages/pi-rex/**` | [Rex](packages/pi-rex/README.md): interactive workers, code reviews, file panes and patch previews. |
+| `packages/pi-roam-agents/**` | [Roam agents](packages/pi-roam-agents/README.md): delegate via Codemode to a separate Roam session with its own permissions. |
+| `packages/pi-flow/**` | [Flow](packages/pi-flow/README.md): plans, objectives, progress and side questions. Goals can edit files and consume quota. |
+| `packages/pi-openai-responses/**` | [OpenAI Responses](packages/pi-openai-responses/README.md): reasoning, output controls and remote compaction. |
+
+[Prompt templates](https://github.com/tahabakhit/skills/blob/main/docs/prompts.md)
+are separate. Other harnesses do not load Pi extensions; Rex can open
+supported harnesses in their own terminals.
+
+## Update or remove
+
+Repeat the update command to follow the default branch. For reproducible
+installs, append `@<commit>` to the Git source and use that same source in
+commands. Change the pin explicitly to upgrade. Check `pi list` after changes.
+
+Remove one pattern to disable that extension. Before removing the whole
+source, hand off workers and remove any Roam server plugin installed from
+this checkout. Then use `pi remove git:github.com/tahabakhit/pi-packages`
+and restart Pi. Removing a package does not stop external jobs.
 
 ## Develop
 
-With Node 24, Python 3, jq, Git, tar and shasum, run the following after `npm ci`:
+Use Node 24, Python 3, jq, Git, tar and shasum. From the repository root:
 
 ```sh
+npm ci --ignore-scripts --no-audit --no-fund
 sh tests/offline.sh
 node test/workflow-smoke.mjs node_modules/@earendil-works/pi-coding-agent
 ```
 
-CI checks Pi 1.10.0 and 1.12.0. Tests use isolated homes and offline provider fixtures.
-See [release checks](docs/releasing.md) for packaging and publication.
-Preserve each package's license and attribution.
+To test one extension without registering it, run `pi -ne -e ./packages/pi-ui`.
+See [release checks](docs/releasing.md) before publishing. Preserve each
+package's license and attribution.

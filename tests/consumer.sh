@@ -29,10 +29,12 @@ for archive in "$dist"/*.tgz; do
       --no-extensions -e "$package" > replies.jsonl 2> diagnostics
   if grep -Ei 'failed to load|extension error|cannot find|syntaxerror' diagnostics; then exit 1; fi
   case "${package##*/}" in
-    pi-rex|pi-ui) command='' ;;
+    pi-rex) command=rex ;;
+    pi-ui) command='' ;;
     pi-roam-agents) command=agents ;;
-    pi-goal) command='goal progress' ;;
-    pi-compact) command=codex-compact ;;
+    pi-instructions) command='mode snippets' ;;
+    pi-flow) command='btw flow goal plan progress' ;;
+    pi-openai-responses) command='codex-compact openai persistent' ;;
     *) command=${package##*/pi-} ;;
   esac
   jq -es --arg name "$command" '

@@ -1,4 +1,25 @@
-# Release a Pi extension
+# Release Pi extensions
+
+## Git distribution
+
+Pi installs from [tahabakhit/pi-packages](https://github.com/tahabakhit/pi-packages).
+The root manifest lists the extension entry points; each workspace remains
+independently packable. Keep the root private to npm. There is no installer
+script or automatic publication from another repository.
+
+1. Start from the public branch in a separate checkout. Compare both trees,
+   including public-only changes. Transfer reviewed files, never private Git
+   history, local settings, transcripts or credentials. Inspect removals,
+   licensing, package entry points and install scripts.
+2. Run the checks below. The Git test uses a local repository in a temporary
+   home and file-only Git transport. It verifies the README profile, Roam
+   isolation, workflow filters, empty selection and removal on a real Pi CLI.
+3. Scan the staged public diff, review the commit identity and sign off on
+   the exact public diff before pushing. Check CI, then repeat the
+   [install](../README.md#install-from-github) in a fresh profile against
+   the public commit. Only then migrate existing installations.
+
+## Checks
 
 Use Node 24 with npm, a full checkout, Gitleaks and the prerequisites in
 the [README](../README.md). The workspace root and Roam server plugin are
@@ -17,7 +38,7 @@ after staging and again on the final commit. Never make a private development
 repository public as a shortcut: export only reviewed source into a clean
 public history. Check the release commit and CI before publishing.
 
-## Build and inspect
+## Optional npm archives
 
 From a clean release checkout:
 
@@ -33,7 +54,7 @@ tar -tzf "$archive"
 Use the filename emitted by the packer. The consumer check verifies hashes,
 loads each archive through an isolated Pi CLI and checks registered commands.
 
-## Publish only the reviewed archive
+### Publish only the reviewed archive
 
 ```sh
 npm whoami

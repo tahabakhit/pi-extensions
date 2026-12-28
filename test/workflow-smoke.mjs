@@ -11,8 +11,6 @@ const host = resolve(hostArg);
 const { RpcClient } = await import(pathToFileURL(join(host, 'dist/modes/rpc/rpc-client.js')));
 const manifest = JSON.parse(await readFile(join(host, 'package.json'), 'utf8'));
 const workspace = dirname(dirname(fileURLToPath(import.meta.url)));
-const packages = ['goal', 'ui', 'plan']
-  .map(name => join(workspace, 'packages', `pi-${name}`));
 const scratch = await mkdtemp(join(tmpdir(), 'pi-workflow-smoke-'));
 const agentDir = join(scratch, 'agent');
 const cwd = join(scratch, 'project');
@@ -42,9 +40,11 @@ async function run(message) {
 }
 
 try {
-  await Promise.all([mkdir(agentDir), mkdir(cwd)]);
+  const prompts = join(agentDir, 'prompts');
+  await Promise.all([mkdir(prompts, { recursive: true }), mkdir(cwd)]);
+  await writeFile(join(prompts, 'fixture-note.md'), 'Fixture note: ${@:-default}');
   await writeFile(join(agentDir, 'settings.json'), JSON.stringify({
-    packages, prompts: [join(workspace, 'prompts')],
+    packages: [workspace],
     extensions: ['-builtin:mcp', '-builtin:codemode', '-builtin:tool-search'],
   }));
   await writeFile(provider, `
@@ -90,19 +90,20 @@ try {
   `);
   await client.start();
   const commands = await client.getCommands();
-  for (const name of ['goal', 'progress', 'plan']) {
+  for (const name of ['flow', 'goal', 'progress', 'plan', 'btw', 'persistent', 'openai', 'codex-compact', 'mode', 'snippets', 'rex', 'agents']) {
     assert.ok(commands.some(command => command.name === name && command.source === 'extension'), name);
   }
-  for (const name of ['writing', 'review-change', 'mentor', 'explanatory', 'verify', 'onboard',
-    'biases', 'plain', 'plan-interview', 'record']) {
-    assert.ok(commands.some(c => c.name === name && c.source === 'prompt'), name);
-  }
-  await run('/review-change');
-  assert.match(lastUserText(await client.getMessages()), /relevant untracked files/);
-  await run('/writing Edit this fixture prose.');
-  const expanded = lastUserText(await client.getMessages());
-  assert.match(expanded, /Preserve facts/);
-  assert.match(expanded, /Edit this fixture prose/);
+  assert.ok(commands.some(c => c.name === 'fixture-note' && c.source === 'prompt'));
+  assert.ok(!commands.some(c => c.name === 'code-review'));
+  await run('/rex review --staged cancellation');
+  assert.match(lastUserText(await client.getMessages()), /Scope and focus: "--staged cancellation"/);
+  await run('/rex review');
+  assert.match(lastUserText(await client.getMessages()), /Scope and focus: "working changes"/);
+  await run('/fixture-note "retry handling"');
+  assert.equal(lastUserText(await client.getMessages()), 'Fixture note: retry handling');
+  await client.prompt('/snippets fixture-note next');
+  await run('Check this change.');
+  assert.equal(lastUserText(await client.getMessages()), 'Fixture note: default\n\nCheck this change.');
   await run('Reply to the next fixture.');
   const nextMessage = lastUserText(await client.getMessages());
   assert.equal(nextMessage, 'Reply to the next fixture.');
@@ -113,7 +114,7 @@ try {
     ['pi-goal:continue', 'pi-goal:continue']);
   assert.equal(appended.filter(entry => entry.customType === 'pi-goal:v1').at(-1)?.data.status, 'paused');
   assert.equal(await readFile(join(cwd, 'fixture.txt'), 'utf8'), 'fixture change');
-  console.log('Pi RPC verified native writing template, passive progress, and Goal pausing.');
+  console.log('Pi RPC verified /rex review, user templates and one-shot snippets, passive progress, and Goal pausing.');
 } finally {
   await client.stop();
   await rm(scratch, { recursive: true, force: true });
